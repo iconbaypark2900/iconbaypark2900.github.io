@@ -108,6 +108,8 @@
   footer .end { position: absolute; left: 0; right: 0; top: 0; padding: clamp(1.6rem, 4vw, 2.6rem) max(1.1rem, 4vw); }
   footer .in { display: flex; justify-content: space-between; gap: 0.6rem 2rem; flex-wrap: wrap; }
   footer p { margin: 0; max-width: 34rem; }
+  footer h2 { color: #fbf6ea; margin-bottom: 0.4rem; }
+  footer p + p { margin-top: 0.5rem; }
   footer nav { display: flex; flex-wrap: wrap; gap: 0.2rem 1.4rem; }
   footer nav a { white-space: nowrap; min-width: max-content; }
 
@@ -141,7 +143,7 @@
 </header>
 
 <div class="world" id="world">
-  <canvas id="game" role="img" aria-label="A lone traveller in a red cloak on a small desert island in space. Four more islands hold an observatory, a greenhouse, a checkpoint and a signal tower. Everything on the map is also written out below."></canvas>
+  <canvas id="game" role="img" aria-label="A lone traveller in a red cloak on a small desert island in space. Four more islands hold an observatory, a greenhouse, a checkpoint and a signal tower. To the right, a bridge of light stops in front of a ringed planet, the Planet of Hope. Everything on the map is also written out below."></canvas>
   <div class="place" id="place">Landing site</div>
   <div class="talk" id="talk" hidden><div class="box">
     <p id="say" aria-hidden="true"></p>
@@ -278,7 +280,7 @@
 <footer>
   <canvas id="dusk" height="110" aria-hidden="true"></canvas>
   <div class="end"><div class="in">
-    <p>All of my public code is on <a href="https://github.com/iconbaypark2900">GitHub</a>.</p>
+    <div id="hope"><h2>Planet of Hope</h2><p>The last stop on my map. I'm not there yet, but I'm on my way.</p><p>All of my public code is on <a href="https://github.com/iconbaypark2900">GitHub</a>.</p></div>
     <nav aria-label="Profiles, repeated">
       <a href="#top">Back to the map</a>
       <a href="https://github.com/iconbaypark2900" rel="me">GitHub</a>
@@ -375,23 +377,30 @@ const art = {
     for (let y = 0; y < 24; y++) { const h = y * 0.75; R(g, 19 - h - 1, 3 + y, h * 2 + 3, 1, K); R(g, 19 - h, 3 + y, h * 2 + 1, 1, '#4f9a9c'); R(g, 19 + h * 0.2, 3 + y, h * 0.8 + 1, 1, '#2f6b7a'); if (y % 6 < 2) R(g, 19 - h, 3 + y, h * 1.2, 1, '#a6dfd2'); if (y > 7) R(g, 19 - (y - 7) * 0.32, 3 + y, (y - 7) * 0.64, 1, K); }
     R(g, 1, 27, 38, 1, K); R(g, 18, 0, 2, 4, K);
   }),
+  beacon: mk(24, 36, g => {
+    R(g, 6, 31, 13, 4, K); R(g, 7, 32, 11, 2, C.G); R(g, 7, 32, 4, 2, C.W); R(g, 10, 13, 5, 19, K); R(g, 11, 13, 3, 19, C.w); R(g, 11, 13, 1, 19, C.W); R(g, 11, 22, 3, 3, C.R);
+    for (let i = -8; i <= 8; i++) { const h = Math.max(0, Math.round(8 - Math.abs(i) * 2.2)) || (Math.abs(i) < 8 ? 1 : 0); R(g, 12 + i, 8 - h, 1, h * 2 + 1, K); }
+    for (let i = -7; i <= 7; i++) { const h = Math.max(0, Math.round(6.5 - Math.abs(i) * 2.2)); R(g, 12 + i, 8 - h, 1, h * 2 + 1, i > 1 ? '#ffc65a' : C.Y); } R(g, 11, 6, 2, 3, '#fff6cf');
+  }),
   sign: mk(16, 18, g => { shade(g, 3, 16, 9); R(g, 7, 9, 3, 8, K); R(g, 8, 9, 1, 7, '#b7793f'); R(g, 1, 1, 14, 9, K); R(g, 2, 2, 12, 7, '#d99a5e'); R(g, 2, 2, 12, 1, '#f3cf98'); R(g, 4, 4, 8, 1, K); R(g, 4, 6, 5, 1, K); })
 };
 const fire = [0, 1].map(f => mk(16, 18, g => { shade(g, 3, 16, 9); R(g, 2, 13, 12, 4, K); R(g, 3, 14, 10, 1, '#b7793f'); R(g, 3, 15, 10, 1, '#5b3b46'); const s = f ? 1 : 0; R(g, 5, 7 - s, 6, 7 + s, C.R); R(g, 6 + s, 4, 3, 4, C.R); R(g, 6, 9, 4, 5, '#ff9f45'); R(g, 7, 11 - s, 2, 3, '#fff6cf'); }));
 
-/* ---- the map: five islands and the light bridges between them ---- */
+/* ---- the map: five islands, the light bridges between them, and one that is not finished ---- */
 const isles = [
   { n: 'Landing site', x: 26, y: 15, a: 7.5, b: 4.6 }, { n: 'Quantum observatory', x: 8, y: 6, a: 5.6, b: 4 }, { n: 'Evidence greenhouse', x: 44, y: 6, a: 5.8, b: 4 },
   { n: 'Signal tower', x: 8, y: 24, a: 5.6, b: 4 }, { n: 'The checkpoint', x: 44, y: 24, a: 5.6, b: 4 }];
 const grid = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => isles.some(i => ((x - i.x) / i.a) ** 2 + ((y - i.y) / i.b) ** 2 < 1) ? 1 : 0));
 const bridge = [];
 for (const [x0, x1, y0, y1, vx, r] of [[14, 22, 8, 11, 22, 7], [30, 38, 8, 11, 30, 7], [14, 22, 19, 22, 22, 23], [30, 38, 19, 22, 30, 23]]) { for (let x = x0; x <= x1; x++) bridge.push([x, r]); for (let y = y0; y <= y1; y++) bridge.push([vx, y]); }
+for (let x = 33; x <= 40; x++) bridge.push([x, 15]);
 bridge.forEach(([x, y]) => { if (!grid[y][x]) grid[y][x] = 2; });
+const way = { n: 'On the way' }, onWay = (x, y) => x > 33 && y > 13 && y < 17;
 /* id, art, first tile, last tile, bottom row, rows deep */
 const things = [
   { id: 'ship', a: art.ship, x0: 23, x1: 24, y: 13, d: 1 }, { id: 'quantum', a: art.obs, x0: 6, x1: 9, y: 5, d: 2 }, { id: 'biomedical', a: art.green, x0: 42, x1: 46, y: 5, d: 2 },
   { id: 'governance', a: art.gate, x0: 42, x1: 45, y: 23, d: 2 }, { id: 'signals', a: art.dish, x0: 6, x1: 8, y: 23, d: 2 }, { id: 'rules', a: art.tent, x0: 29, x1: 30, y: 16, d: 1 },
-  { id: 'rules', a: fire, x0: 28, x1: 28, y: 17, d: 1 }, { id: 'sign', a: art.sign, x0: 27, x1: 27, y: 13, d: 1 }];
+  { id: 'rules', a: fire, x0: 28, x1: 28, y: 17, d: 1 }, { id: 'sign', a: art.sign, x0: 27, x1: 27, y: 13, d: 1 }, { id: 'hope', a: art.beacon, x0: 40, x1: 40, y: 15, d: 1 }];
 const solid = {};
 things.forEach(t => { const w = (t.a[0] || t.a).width, h = (t.a[0] || t.a).height; t.px = (t.x0 + t.x1 + 1) * T / 2 - w / 2; t.base = (t.y + 1) * T; t.py = t.base - h + 1; t.w = w; t.h = h; for (let x = t.x0; x <= t.x1; x++) for (let y = t.y; y > t.y - t.d; y--) solid[x + ',' + y] = t; });
 const free = (x, y) => x >= 0 && y >= 0 && x < W && y < H && grid[y][x] && !solid[x + ',' + y];
@@ -426,6 +435,7 @@ const ground = mk(W * T, H * T, g => {
     else { R(g, x + 3, y, 2, 7, '#2f6e4b'); R(g, x, y + 2, 2, 3, '#2f6e4b'); R(g, x + 1, y + 4, 3, 2, '#2f6e4b'); R(g, x + 6, y + 1, 2, 3, '#4f9b5a'); R(g, x + 5, y + 3, 2, 2, '#4f9b5a'); R(g, x + 3, y - 2, 2, 2, C.R); }
   }
   bridge.forEach(([x, y]) => { if (at(x * T + 8, y * T + 8)) return; const X = x * T + 1, Y = y * T + 2; R(g, X + 1, Y, 12, 11, K); R(g, X, Y + 1, 14, 9, K); R(g, X + 1, Y + 1, 12, 7, '#a6e3d4'); R(g, X + 1, Y + 1, 12, 2, '#e6fbf3'); R(g, X + 1, Y + 8, 12, 2, '#4f9a9c'); R(g, X + 3, Y + 13, 8, 1, '#2f6b7a'); });
+  for (let k = 0; k < 4; k++) for (let j = 0; j < 9; j++) for (let i = 0; i < 12; i++) if (rnd(i + k * 31, j + 5) < 0.72 - k * 0.19) R(g, (41 + k) * T + 2 + i, 15 * T + 3 + j, 1, 1, j < 2 ? '#e6fbf3' : '#a6e3d4');
 });
 
 /* ---- the sky ---- */
@@ -442,16 +452,18 @@ const haze = mk(450, 300, g => { for (let y = 0; y < 300; y++) for (let x = 0; x
 const touch = matchMedia('(pointer: coarse)').matches;
 const lines = {
   hello: { p: ['Nobody else out here. Just sand, stars and a few lights I left on.', touch ? 'Tap where you want to go. Tap a building to look inside.' : 'Walk with the arrow keys, or click where you want to go. Bump into things to look at them.'] },
-  sign: { p: ['Up left, the observatory. Up right, the greenhouse. Down left, the signal tower. Down right, the checkpoint.', 'It is a quiet walk, whichever way you go.'] },
+  sign: { p: ['Up left, the observatory. Up right, the greenhouse. Down left, the signal tower. Down right, the checkpoint.', 'Straight right, the way to the Planet of Hope. That one comes last.'] },
   ship: { p: ["My ship. I'm JB.", "I'm a Qiskit Advocate and a white hat hacker, registered on HackerOne and Gray Swan Arena."], l: [['Travel card', '#card'], ['Flight record (resume)', 'resume.pdf']] },
   quantum: { p: ['The observatory. Every quantum method in here runs beside a classical one.', 'When the classical one wins, I write that down too.'], l: [['Read more', '#quantum'], ['Repository', 'https://github.com/iconbaypark2900/quantum-practitioner-lab']] },
   biomedical: { p: ['The greenhouse. Medical studies grow into one graph in here.', 'Every answer keeps its citations.'], l: [['Read more', '#biomedical'], ['Repository', 'https://github.com/iconbaypark2900/medical_evidence_graph_outcomes_lab']] },
   governance: { p: ['The checkpoint. It reads what is inside every request before it goes through.', 'No matching rule means no.'], l: [['Read more', '#governance'], ['Repository', 'https://github.com/iconbaypark2900/secure_ai_data_governance_control_plane']] },
   signals: { p: ['The signal tower. A few of my sites still answer from out here.'], l: [['Hetionet Lite', 'https://huggingface.co/spaces/iconbaypark2900/Hetionet-Lite'], ['All signals', '#signals']] },
   rules: { p: ['My camp. Five rules for a long trip. The last one is that failures stay on the record.'], l: [['The five rules', '#rules']] },
-  all: { p: ['That is the whole map. Thanks for walking it with me.'], l: [['Travel card', '#card']] }
+  hope: { p: ['Out there is the Planet of Hope. It is the last stop on my map.', "I'm not there yet, but I'm on my way. Thanks for walking with me."], l: [['Travel card', '#card']] },
+  early: { p: ['Out there is the Planet of Hope. It comes last, so look around the other stops first.'] },
+  all: { p: ['Six stops found, one to go. Take the bridge of light to the right of my ship.'] }
 };
-const seen = new Set(), goals = ['ship', 'quantum', 'biomedical', 'governance', 'signals', 'rules'];
+const seen = new Set(), goals = ['ship', 'quantum', 'biomedical', 'governance', 'signals', 'rules', 'hope'];
 let talk = null, timer = 0;
 const showPlace = () => { $('place').textContent = p.isle + ' · ' + seen.size + ' of ' + goals.length + ' found'; };
 const act = (label, fn, href) => { const b = document.createElement(href ? 'a' : 'button'); b.textContent = label; if (href) b.href = href; else b.type = 'button'; b.onclick = fn; $('act').append(b); return b; };
@@ -463,8 +475,8 @@ const page = () => {
   if (last) (d.l || []).forEach(([t, h]) => act(t, () => { if (h[0] === '#') close(); }, h));
   act(last ? 'Walk on' : 'Next', next);
 };
-const open = id => { held.clear(); p.path = []; talk = { id, i: 0 }; $('talk').hidden = false; if (goals.includes(id)) { seen.add(id); showPlace(); } page(); };
-const close = () => { clearInterval(timer); const id = talk && talk.id; talk = null; $('talk').hidden = true; if (seen.size === goals.length && !seen.done && id !== 'all') { seen.done = 1; open('all'); } };
+const open = id => { if (id === 'hope' && seen.size < goals.length - 1) id = 'early'; held.clear(); p.path = []; talk = { id, i: 0 }; $('talk').hidden = false; if (goals.includes(id)) { seen.add(id); showPlace(); } page(); };
+const close = () => { clearInterval(timer); const id = talk && talk.id; talk = null; $('talk').hidden = true; if (seen.size === goals.length - 1 && !seen.done && id !== 'all') { seen.done = 1; open('all'); } };
 const next = () => { if (!talk) return; if (!talk.full) return talk.done(); if (talk.i < lines[talk.id].p.length - 1) { talk.i++; page(); } else close(); };
 
 /* ---- walking ---- */
@@ -476,7 +488,7 @@ const step = (dir, want) => {
   if (free(x, y)) {
     if (grid[p.y][p.x] === 1) prints.push({ x: p.x * T + 8, y: p.y * T + 12, v: dx === 0, t: performance.now() }); if (prints.length > 60) prints.shift();
     p.fx = p.x; p.fy = p.y; p.x = x; p.y = y; p.t = 0; p.steps++;
-    const i = isles.find(i => ((x - i.x) / i.a) ** 2 + ((y - i.y) / i.b) ** 2 < 1); if (i && i.n !== p.isle) { p.isle = i.n; showPlace(); }
+    const i = isles.find(i => ((x - i.x) / i.a) ** 2 + ((y - i.y) / i.b) ** 2 < 1) || (onWay(x, y) && way); if (i && i.n !== p.isle) { p.isle = i.n; showPlace(); }
   } else { const s = solid[x + ',' + y]; if (s && (!want || want === s)) open(s.id); }
 };
 const walk = (tx, ty, thing) => {
@@ -494,6 +506,8 @@ const walk = (tx, ty, thing) => {
 /* ---- drawing ---- */
 const cv = $('game'), g = cv.getContext('2d'); let S = 3, VW = 1, VH = 1, cam = { x: 0, y: 0 }, last = 0, on = true;
 const size = () => { const b = $('world').getBoundingClientRect(); S = b.width < 620 ? 2 : b.width < 1500 ? 3 : 4; VW = Math.ceil(b.width / S); VH = Math.ceil(b.height / S); cv.width = VW; cv.height = VH; cv.style.width = VW * S + 'px'; cv.style.height = VH * S + 'px'; draw(performance.now()); };
+/* The ringed planet hangs in the sky, and settles at the end of the bridge as you walk towards it. */
+const sky = (px, py) => { let k = Math.abs(py / T - 15) < 1.5 ? Math.max(0, Math.min(1, (px / T - 32) / 6)) : 0; k = k * k * (3 - 2 * k); const x = VW * 0.86 - (cam.x - 424 + VW / 2) * 0.16, y = VH * 0.3 - (cam.y - 248 + VH * 0.47) * 0.16; return [Math.round(x + (VW / 2 + Math.min(VW * 0.3, 118) - x) * k), Math.round(y + (VH * 0.47 + 4 - y) * k)]; };
 const wrap = (v, m) => ((v % m) + m) % m;
 const draw = now => {
   const px = (p.fx + (p.x - p.fx) * p.t) * T, py = (p.fy + (p.y - p.fy) * p.t) * T;
@@ -501,7 +515,7 @@ const draw = now => {
   R(g, 0, 0, VW, VH, '#0f2a3a');
   const hx = -wrap(Math.round(cam.x * 0.1), 450), hy = -wrap(Math.round(cam.y * 0.1), 300); for (let x = hx; x < VW; x += 450) for (let y = hy; y < VH; y += 300) g.drawImage(haze, x, y);
   for (const s of stars) { const k = 0.12 + s.z * 0.25, x = wrap(s.x - cam.x * k, 900), y = wrap(s.y - cam.y * k, 600); if (x > VW || y > VH) continue; const b = calm || Math.sin(now / 900 + s.t) > -0.6; R(g, x, y, 1, 1, s.z > 0.72 && b ? '#fbf6ea' : '#6f9ba3'); if (s.z > 0.95 && b) { R(g, x - 1, y, 3, 1, '#d8f3ea'); R(g, x, y - 1, 1, 3, '#d8f3ea'); } }
-  g.drawImage(planet, Math.round(VW * 0.86 - 105 - (cam.x - 424 + VW / 2) * 0.16), Math.round(VH * 0.3 - 65 - (cam.y - 248 + VH * 0.47) * 0.16));
+  const [sx, sy] = sky(px, py); g.drawImage(planet, sx - 105, sy - 65);
   if (!calm) { const q = now % 9000; if (q < 700) { const a = q / 700, k = Math.floor(now / 9000), X = rnd(k, 5) * VW * 0.7 + a * 90, Y = rnd(k, 6) * VH * 0.4 + a * 34; for (let i = 0; i < 9; i++) R(g, X - i * 3, Y - i * 1.1, 2, 1, i < 3 ? '#fbf6ea' : '#6f9ba3'); } }
   g.drawImage(ground, -cam.x, -cam.y);
   for (const f of prints) { const age = now - f.t; if (age > 14000 && !calm) continue; const c = age > 9000 ? '#d59c63' : '#b8784a', X = f.x - cam.x, Y = f.y - cam.y; if (f.v) { R(g, X - 3, Y - 2, 2, 3, c); R(g, X + 1, Y + 2, 2, 3, c); } else { R(g, X - 4, Y, 3, 2, c); R(g, X + 2, Y + 2, 3, 2, c); } }
@@ -510,7 +524,7 @@ const draw = now => {
     R(g, X + 3, Y + 15, 12, 2, 'rgba(66,28,52,.34)'); const tail = () => { const s = p.dir === 'right' ? -1 : 1, ox = p.dir === 'right' ? X + 4 : X + 11; for (let i = 0; i < 7; i++) { const w = calm ? 0 : Math.round(Math.sin(now / 170 + i * 0.9) * (0.4 + i * 0.22)); R(g, ox + s * i, Y + 7 + w, 1, 3, i > 4 ? C.r : C.R); } };
     if (p.dir !== 'up') tail(); g.drawImage(hero[p.dir][fr], X, Y + (fr ? -1 : 0)); if (p.dir === 'up') tail();
   } };
-  [...things.map(t => ({ base: t.base, draw() { const a = t.a[0] ? t.a[calm ? 0 : (now / 240 | 0) & 1] : t.a; g.drawImage(a, Math.round(t.px) - cam.x, t.py - cam.y); if (t.id === 'signals' && (calm || (now / 700 | 0) & 1)) { const X = Math.round(t.px) + 48 - cam.x, Y = t.py + 7 - cam.y; R(g, X - 4, Y, 9, 1, '#ffb9a0'); R(g, X, Y - 4, 1, 9, '#ffb9a0'); } } })), me].sort((a, b) => a.base - b.base).forEach(e => e.draw());
+  [...things.map(t => ({ base: t.base, draw() { const a = t.a[0] ? t.a[calm ? 0 : (now / 240 | 0) & 1] : t.a; g.drawImage(a, Math.round(t.px) - cam.x, t.py - cam.y); if (t.id === 'signals' && (calm || (now / 700 | 0) & 1)) { const X = Math.round(t.px) + 48 - cam.x, Y = t.py + 7 - cam.y; R(g, X - 4, Y, 9, 1, '#ffb9a0'); R(g, X, Y - 4, 1, 9, '#ffb9a0'); } if (t.id === 'hope' && (calm || (now / 900 | 0) & 1)) { const X = Math.round(t.px) + 12 - cam.x, Y = t.py + 8 - cam.y; for (const [a, b] of [[-11, 0], [11, 0], [0, -10], [-7, -7], [7, -7], [-7, 7], [7, 7]]) R(g, X + a, Y + b, 1, 1, '#fff6cf'); } } })), me].sort((a, b) => a.base - b.base).forEach(e => e.draw());
 };
 const tick = now => {
   if (!on) return; const dt = Math.min(50, now - last); last = now;
@@ -537,6 +551,7 @@ cv.addEventListener('click', e => {
   const b = cv.getBoundingClientRect(), x = (e.clientX - b.left) / S + cam.x, y = (e.clientY - b.top) / S + cam.y;
   const t = things.filter(t => x >= t.px && x <= t.px + t.w && y >= t.py && y <= t.base).sort((a, b) => b.base - a.base)[0];
   if (t) return walk(0, 0, t);
+  if (onWay(p.x, p.y)) { const [sx, sy] = sky(p.x * T, p.y * T); if (Math.hypot(x - cam.x - sx, y - cam.y - sy) < 48) return walk(0, 0, things.find(t => t.id === 'hope')); }
   let best = null; for (let ty = 0; ty < H; ty++) for (let tx = 0; tx < W; tx++) if (free(tx, ty)) { const q = Math.hypot(tx * T + 8 - x, ty * T + 8 - y); if (!best || q < best[0]) best = [q, tx, ty]; }
   if (best[1] !== p.x || best[2] !== p.y) walk(best[1], best[2]);
 });
