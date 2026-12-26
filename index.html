@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JB · iconbaypark</title>
+<meta name="description" content="JB (iconbaypark) builds research systems whose results can be checked, in quantum computing, biomedical evidence and AI architecture.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="JB · iconbaypark">
+<meta property="og:description" content="Research systems whose results can be checked: quantum computing, biomedical evidence and AI architecture.">
+<meta property="og:url" content="https://iconbaypark2900.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2318181b'/%3E%3Ctext x='32' y='42' font-family='system-ui,sans-serif' font-size='26' font-weight='600' text-anchor='middle' fill='%23fff'%3EJB%3C/text%3E%3C/svg%3E">
+<style>
+  :root { --bg: #ffffff; --ink: #18181b; --muted: #62646b; --line: #e6e6e8; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #101011; --ink: #e8e8ea; --muted: #9c9ea6; --line: #27272a; } }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 46rem; margin: 0 auto; padding: 0 1.5rem; }
+  a { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-decoration-thickness: 1px; text-underline-offset: 0.22em; transition: text-decoration-color 0.15s; }
+  a:hover { text-decoration-color: currentColor; }
+  a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 2px; }
+  @media (prefers-reduced-motion: reduce) { a { transition: none; } }
+
+  header { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 2rem 0; font-size: 0.95rem; }
+  .id b { font-weight: 600; }
+  .id span { color: var(--muted); margin-left: 0.5rem; }
+  nav { display: flex; gap: 1.4rem; }
+
+  .intro { padding: clamp(3rem, 10vw, 6rem) 0 clamp(3rem, 8vw, 5rem); }
+  h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1.15; font-weight: 600; letter-spacing: -0.022em; margin: 0 0 1.4rem; max-width: 16em; }
+  .intro p { margin: 0; max-width: 34rem; color: var(--muted); font-size: 1.06rem; }
+
+  section { padding: 0 0 clamp(3rem, 8vw, 5rem); }
+  h2 { font-size: 0.9rem; font-weight: 500; color: var(--muted); margin: 0 0 0.4rem; letter-spacing: 0; }
+
+  article { border-top: 1px solid var(--line); padding: 2.2rem 0 2.4rem; display: grid; grid-template-columns: 9.5rem 1fr; gap: 0 1.5rem; }
+  article:last-child { border-bottom: 1px solid var(--line); }
+  .area { font-size: 0.9rem; color: var(--muted); padding-top: 0.28rem; }
+  h3 { font-size: 1.22rem; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 0.15rem; }
+  .kind { color: var(--muted); margin: 0 0 0.9rem; font-size: 0.97rem; }
+  article p { margin: 0 0 0.9rem; }
+  ul.facts { margin: 0 0 1rem; padding: 0; list-style: none; font-size: 0.97rem; }
+  ul.facts li { position: relative; padding-left: 1.1rem; margin-bottom: 0.35rem; }
+  ul.facts li::before { content: ""; position: absolute; left: 0; top: 0.78em; width: 0.45rem; height: 1px; background: var(--muted); }
+  .limit { font-size: 0.97rem; color: var(--muted); }
+  .limit b { font-weight: 500; color: var(--ink); }
+  .more { font-size: 0.95rem; margin: 1.1rem 0 0; display: flex; gap: 1.4rem; flex-wrap: wrap; }
+  @media (max-width: 40rem) { article { grid-template-columns: 1fr; } .area { padding: 0 0 0.5rem; } }
+
+  .two { display: grid; grid-template-columns: 9.5rem 1fr; gap: 0 1.5rem; border-top: 1px solid var(--line); padding: 1.6rem 0; }
+  .two:last-child { border-bottom: 1px solid var(--line); }
+  .two h2 { margin: 0; padding-top: 0.12rem; }
+  .two p { margin: 0 0 0.7rem; }
+  .two p:last-child { margin: 0; }
+  .two ol { margin: 0; padding: 0; list-style: none; }
+  .two ol li { margin-bottom: 0.5rem; }
+  .two ol li:last-child { margin: 0; }
+  .two ol b { font-weight: 600; }
+  .two ol span { color: var(--muted); }
+  .quiet { color: var(--muted); font-size: 0.97rem; }
+  @media (max-width: 40rem) { .two { grid-template-columns: 1fr; } .two h2 { padding: 0 0 0.5rem; } }
+
+  footer { padding: 0 0 4rem; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font-size: 0.9rem; color: var(--muted); }
+  footer nav a { color: var(--ink); }
+  @media print { a { text-decoration: none; } header nav, footer nav { display: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="id"><b>JB</b><span>iconbaypark</span></div>
+  <nav aria-label="Profiles">
+    <a href="https://github.com/iconbaypark2900" rel="me">GitHub</a>
+    <a href="https://huggingface.co/iconbaypark2900" rel="me">Hugging Face</a>
+  </nav>
+</header>
+
+<main>
+
+<div class="intro">
+  <h1>I build research systems whose results can be checked.</h1>
+  <p>My work covers quantum computing, biomedical evidence and AI architecture. The three projects below are public. Each one says what works, how it was tested, and what it does not do yet.</p>
+</div>
+
+<section aria-labelledby="work">
+  <h2 id="work">Selected work</h2>
+
+  <article>
+    <div class="area">Quantum</div>
+    <div>
+      <h3>Quantum Practitioner Lab</h3>
+      <p class="kind">Quantum methods measured against classical baselines</p>
+      <p>A quantum engineering lab for simulation, optimization, differential equations and machine learning. Every quantum method runs beside a classical baseline, and the comparison is reported as measured, including when the classical method wins.</p>
+      <ul class="facts">
+        <li>Ten areas are implemented, among them VQE on a real H2 Hamiltonian, QAOA for portfolio selection and Max-Cut, and quantum kernel classification on real Hetionet data.</li>
+        <li>Key results are verified independently in PennyLane, and every tutorial is benchmarked under device noise models.</li>
+        <li>Built on Qiskit 2.x, with a weekly check that runs the tests against Qiskit pre-releases.</li>
+      </ul>
+      <p class="limit"><b>Not yet:</b> every circuit is small and every result is simulated. The README states this in a section of its own.</p>
+      <p class="more"><a href="https://github.com/iconbaypark2900/quantum-practitioner-lab">Repository</a></p>
+    </div>
+  </article>
+
+  <article>
+    <div class="area">Biomedical</div>
+    <div>
+      <h3>Medical Evidence Graph &amp; Outcomes Lab</h3>
+      <p class="kind">Clinical evidence retrieval and outcomes analytics</p>
+      <p>Evidence from PubMed and ClinicalTrials.gov becomes a knowledge graph that is searched three ways at once: by keyword, by meaning and by graph traversal. Answers keep their citations, and survival and causal analytics run on the same data.</p>
+      <ul class="facts">
+        <li>Survival analysis (Kaplan-Meier, Cox) is tested against simulated cohorts with known hazard ratios.</li>
+        <li>Causal inference (propensity matching, average treatment effect) is tested against a known treatment effect under confounding.</li>
+        <li>Link suggestion and knowledge graph embeddings are evaluated against baselines before they are served.</li>
+      </ul>
+      <p class="limit"><b>Not yet:</b> OIDC and OPA for access control, Vault, Presidio, MLflow and Langfuse are not integrated. The README says so in its status table.</p>
+      <p class="more"><a href="https://github.com/iconbaypark2900/medical_evidence_graph_outcomes_lab">Repository</a></p>
+    </div>
+  </article>
+
+  <article>
+    <div class="area">AI architecture</div>
+    <div>
+      <h3>Secure AI Data Governance Control Plane</h3>
+      <p class="kind">A policy decision point on the data path</p>
+      <p>For each request from an app, an agent or a retrieval pipeline, it works out what the data is, evaluates policy, and returns allow, deny or require-approval with binding obligations. The exchange is then sealed in a tamper-evident log.</p>
+      <ul class="facts">
+        <li>Looks inside the payload for personal data and provider credentials, then redacts or tokenises before anything leaves.</li>
+        <li>Fails closed: no matching policy means deny, an internal error means deny, and the service refuses to start without its production secrets.</li>
+        <li>682 tests run with no external services, with further suites against real Postgres and Qdrant.</li>
+      </ul>
+      <p class="limit"><b>What it is not:</b> a scanner, an identity provider, or a substitute for access control at the data store. It cannot govern traffic that does not pass through it.</p>
+      <p class="more"><a href="https://github.com/iconbaypark2900/secure_ai_data_governance_control_plane">Repository</a></p>
+    </div>
+  </article>
+</section>
+
+<section aria-label="Approach and setup">
+  <div class="two">
+    <h2>How I work</h2>
+    <ol>
+      <li><b>Artifacts over claims.</b> <span>Files, metrics, commands and outputs are exposed.</span></li>
+      <li><b>Baselines before novelty.</b> <span>Classical methods stay visible beside quantum or agentic ones.</span></li>
+      <li><b>Provenance at every boundary.</b> <span>The data, model, backend and run are identified.</span></li>
+      <li><b>Promotion is a decision.</b> <span>A run that finishes is not automatically a result.</span></li>
+      <li><b>Failures stay on the record.</b> <span>Weak results and blocked gates are evidence too.</span></li>
+    </ol>
+  </div>
+  <div class="two">
+    <h2>Setup</h2>
+    <div>
+      <p>I serve models and run experiments on two local workstations, an NVIDIA DGX Spark and a GMKtec EVO-X2.</p>
+      <p class="quiet">Python, TypeScript, SQL · PyTorch, scikit-learn, NetworkX · Qiskit, PennyLane, CUDA-Q · FastAPI, Next.js, Docker, PostgreSQL, Neo4j, Qdrant</p>
+    </div>
+  </div>
+  <div class="two">
+    <h2>More</h2>
+    <p>Further public systems, covering orbital tracking, quantitative finance and grounded generation, are on <a href="https://github.com/iconbaypark2900">GitHub</a>.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <span>JB · iconbaypark</span>
+  <nav aria-label="Profiles, repeated">
+    <a href="https://github.com/iconbaypark2900" rel="me">GitHub</a>
+    <a href="https://huggingface.co/iconbaypark2900" rel="me">Hugging Face</a>
+  </nav>
+</footer>
+
+</div>
+</body>
+</html>
