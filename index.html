@@ -80,6 +80,10 @@
   .limit { border-top: 3px dotted var(--soft); padding-top: 0.8rem; }
   .go { display: inline-block; font-weight: 600; color: var(--red); padding: 0.5rem 0; }
   .go:hover { color: var(--ink); }
+  .btn { display: inline-flex; align-items: center; gap: 0.9rem; min-height: 44px; margin-top: 1.4rem; padding: 0.55rem 1.3rem 0.55rem 1rem; border: 3px solid var(--ink); background: var(--red); color: #fff; font-weight: 600; text-decoration: none; box-shadow: 4px 4px 0 var(--ink); }
+  .btn:hover { background: var(--ink); }
+  .btn canvas { width: 40px; flex: none; background: none; }
+  .btn small { display: block; font-weight: 400; font-size: 0.85rem; }
 
   .sig { list-style: none; margin: 0; padding: 0; }
   .sig li { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) auto; gap: 0.2rem 1.6rem; align-items: baseline; padding: 1rem 0; }
@@ -158,6 +162,7 @@
           <li><canvas data-art="m3" width="16" height="16" aria-hidden="true"></canvas><div><b>arXiv</b><span>Registered, cs.AI</span></div></li>
           <li><canvas data-art="m4" width="16" height="16" aria-hidden="true"></canvas><div><b>ORCID</b><span><a href="https://orcid.org/0009-0008-2402-9592">0009-0008-2402-9592</a></span></div></li>
         </ul>
+        <a class="btn" href="resume.pdf"><canvas data-art="rocket" width="16" height="16" aria-hidden="true"></canvas><span>My flight record<small>Resume, PDF</small></span></a>
       </div>
     </div>
   </section>
@@ -420,7 +425,7 @@ const touch = matchMedia('(pointer: coarse)').matches;
 const lines = {
   hello: { p: ['Nobody else out here. Just sand, stars and a few lights I left on.', touch ? 'Tap where you want to go. Tap a building to look inside.' : 'Walk with the arrow keys, or click where you want to go. Bump into things to look at them.'] },
   sign: { p: ['Up left, the observatory. Up right, the greenhouse. Down left, the signal tower. Down right, the checkpoint.', 'It is a quiet walk, whichever way you go.'] },
-  ship: { p: ["My ship. I'm JB.", "I'm a Qiskit Advocate and a white hat hacker, registered on HackerOne and Gray Swan Arena."], l: [['Travel card', '#card']] },
+  ship: { p: ["My ship. I'm JB.", "I'm a Qiskit Advocate and a white hat hacker, registered on HackerOne and Gray Swan Arena."], l: [['Travel card', '#card'], ['Flight record (resume)', 'resume.pdf']] },
   quantum: { p: ['The observatory. Every quantum method in here runs beside a classical one.', 'When the classical one wins, I write that down too.'], l: [['Read more', '#quantum'], ['Repository', 'https://github.com/iconbaypark2900/quantum-practitioner-lab']] },
   biomedical: { p: ['The greenhouse. Medical studies grow into one graph in here.', 'Every answer keeps its citations.'], l: [['Read more', '#biomedical'], ['Repository', 'https://github.com/iconbaypark2900/medical_evidence_graph_outcomes_lab']] },
   governance: { p: ['The checkpoint. It reads what is inside every request before it goes through.', 'No matching rule means no.'], l: [['Read more', '#governance'], ['Repository', 'https://github.com/iconbaypark2900/secure_ai_data_governance_control_plane']] },
@@ -530,6 +535,7 @@ document.querySelectorAll('[data-art]').forEach((c, n) => {
   } else if (a === 'me') { R(q, 0, 0, 40, 40, '#0f2a3a'); for (let i = 0; i < 16; i++) R(q, rnd(i, 8) * 40, rnd(8, i) * 26, 1, 1, i & 1 ? '#6f9ba3' : '#fbf6ea'); R(q, 0, 30, 40, 10, '#e7b579'); R(q, 0, 30, 40, 1, '#fbdca6'); q.drawImage(hero.down[0], 4, 3, 32, 32); }
   else if (a === 'm1') { ball(q, 8, 8, 2, 2, C.R, C.r, '#ffb9a0'); for (let t = 0; t < 6.28; t += 0.05) { R(q, 8 + Math.cos(t) * 7, 8 + Math.sin(t) * 3, 1, 1, '#1f5f6e'); R(q, 8 + Math.cos(t) * 3, 8 + Math.sin(t) * 7, 1, 1, '#1f5f6e'); } }
   else if (a === 'm2') { R(q, 4, 3, 8, 6, K); R(q, 5, 4, 6, 5, '#fffaf0'); R(q, 1, 9, 14, 3, K); R(q, 2, 10, 12, 1, '#fffaf0'); R(q, 5, 7, 6, 2, C.R); }
+  else if (a === 'rocket') { R(q, 7, 0, 2, 1, K); R(q, 6, 1, 4, 2, K); R(q, 5, 3, 6, 8, K); R(q, 7, 1, 2, 2, '#fbf6ea'); R(q, 6, 3, 4, 8, '#fbf6ea'); R(q, 7, 4, 2, 2, '#4f9a9c'); R(q, 3, 8, 2, 4, K); R(q, 11, 8, 2, 4, K); R(q, 4, 8, 1, 3, '#a6e3e0'); R(q, 11, 8, 1, 3, '#a6e3e0'); R(q, 6, 11, 4, 1, K); R(q, 6, 12, 4, 2, C.Y); R(q, 7, 14, 2, 2, '#e7a24a'); }
   else if (a === 'm3') { R(q, 3, 1, 10, 14, K); R(q, 4, 2, 8, 12, '#fffaf0'); R(q, 5, 4, 6, 1, C.R); for (let y = 6; y < 13; y += 2) R(q, 5, y, y === 12 ? 3 : 6, 1, '#4f9a9c'); }
   else { R(q, 1, 3, 14, 10, K); R(q, 2, 4, 12, 8, '#a6e3d4'); R(q, 2, 4, 12, 2, '#4f9a9c'); R(q, 4, 7, 2, 2, K); R(q, 3, 9, 4, 2, K); R(q, 9, 7, 4, 1, K); R(q, 9, 9, 3, 1, K); }
 });
