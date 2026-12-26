@@ -10,168 +10,538 @@
 <meta property="og:description" content="Research systems whose results can be checked: quantum computing, biomedical evidence and AI architecture.">
 <meta property="og:url" content="https://iconbaypark2900.github.io/">
 <meta name="twitter:card" content="summary">
-<meta name="color-scheme" content="light dark">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2318181b'/%3E%3Ctext x='32' y='42' font-family='system-ui,sans-serif' font-size='26' font-weight='600' text-anchor='middle' fill='%23fff'%3EJB%3C/text%3E%3C/svg%3E">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0f2a3a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%230f2a3a'/%3E%3Cpath d='M4 3h8v1h1v5h-1v1H4V9H3V4h1z' fill='%23fbf6ea'/%3E%3Cpath d='M5 5h6v3H5z' fill='%232f6b7a'/%3E%3Cpath d='M5 5h2v1H5z' fill='%23a6e3e0'/%3E%3Cpath d='M3 10h10v4H3z' fill='%23e4483d'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
 <style>
-  :root { --bg: #ffffff; --ink: #18181b; --muted: #62646b; --line: #e6e6e8; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #101011; --ink: #e8e8ea; --muted: #9c9ea6; --line: #27272a; } }
-  * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
-  .wrap { max-width: 46rem; margin: 0 auto; padding: 0 1.5rem; }
-  a { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-decoration-thickness: 1px; text-underline-offset: 0.22em; transition: text-decoration-color 0.15s; }
-  a:hover { text-decoration-color: currentColor; }
-  a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 2px; }
-  @media (prefers-reduced-motion: reduce) { a { transition: none; } }
+  :root { color-scheme: dark; --space: #0f2a3a; --sand: #e7b579; --box: #fffaf0; --ink: #26213a; --soft: #5d5468; --red: #b92f35; --teal: #1f5f6e; --mint: #a6e3d4;
+    --px: "Press Start 2P", ui-monospace, Menlo, Consolas, monospace; }
+  * { box-sizing: border-box; min-width: 0; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body { margin: 0; background: var(--space); color: var(--ink); font: 400 17px/1.62 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; overflow-x: clip; }
+  canvas { image-rendering: pixelated; display: block; }
+  a { color: inherit; text-underline-offset: 0.2em; }
+  :focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+  .skip { position: absolute; left: -999px; top: 0; z-index: 9; background: var(--box); padding: 0.8rem 1rem; }
+  .skip:focus { left: 1rem; top: 1rem; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-  header { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 2rem 0; font-size: 0.95rem; }
-  .id b { font-weight: 600; }
-  .id span { color: var(--muted); margin-left: 0.5rem; }
-  nav { display: flex; gap: 1.4rem; }
+  .top { background: var(--space); color: #fbf6ea; padding: 1rem max(1.1rem, 4vw) 1.3rem; }
+  .world { position: relative; height: clamp(480px, calc(100svh - 210px), 780px); overflow: hidden; background: var(--space); }
+  .world canvas { position: absolute; left: 0; top: 0; cursor: pointer; }
+  .bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 1.5rem; font-size: 0.98rem; }
+  .bar b { font: 400 16px/1.4 var(--px); margin-right: 0.5rem; }
+  .bar nav { display: flex; flex-wrap: wrap; gap: 0 1.3rem; }
+  .bar nav a { padding: 0.6rem 0; }
+  h1 { font: 400 16px/1.7 var(--px); margin: 0.7rem 0 0; text-wrap: balance; }
+  @media (min-width: 761px) { h1 { font-size: 24px; } }
+  .place { position: absolute; z-index: 2; left: max(1.1rem, 4vw); top: 1rem; padding: 0.35rem 0.7rem; background: var(--space); border: 2px solid var(--mint); color: var(--mint); font-size: 0.95rem; }
 
-  .intro { padding: clamp(3rem, 10vw, 6rem) 0 clamp(3rem, 8vw, 5rem); }
-  h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1.15; font-weight: 600; letter-spacing: -0.022em; margin: 0 0 1.4rem; max-width: 16em; }
-  .intro p { margin: 0; max-width: 34rem; color: var(--muted); font-size: 1.06rem; }
+  .box { background: var(--box); color: var(--ink); margin: 6px; box-shadow: 0 -6px 0 var(--ink), 0 6px 0 var(--ink), -6px 0 0 var(--ink), 6px 0 0 var(--ink), inset 0 0 0 4px var(--box), inset 0 0 0 6px var(--teal); }
+  .talk { position: absolute; z-index: 3; left: 50%; bottom: 18px; width: min(700px, 100% - 28px); transform: translateX(-50%); }
+  .talk .box { padding: 1.2rem 1.4rem 0.9rem; min-height: 118px; }
+  .talk p { font: 400 12px/1.95 var(--px); margin: 0; }
+  @media (min-width: 761px) { .talk p { font-size: 16px; } }
+  .talk .act { display: flex; flex-wrap: wrap; gap: 0.1rem 1.5rem; margin-top: 0.5rem; align-items: center; }
+  .talk .act a, .talk .act button { font: 400 12px/1.6 var(--px); color: var(--red); background: none; border: 0; padding: 0.7rem 0; min-height: 44px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+  .talk .act a::before, .talk .act button::before { content: ""; width: 0; height: 0; border: 5px solid transparent; border-left: 8px solid currentColor; margin-right: 0.5rem; }
+  .talk .act a:hover, .talk .act button:hover { color: var(--ink); }
+  .talk[hidden] { display: none; }
 
-  section { padding: 0 0 clamp(3rem, 8vw, 5rem); }
-  h2 { font-size: 0.9rem; font-weight: 500; color: var(--muted); margin: 0 0 0.4rem; letter-spacing: 0; }
+  .land { background: var(--sand); padding: clamp(3rem, 7vw, 5.5rem) max(1.1rem, 4vw); }
+  .in { max-width: 1120px; margin: 0 auto; }
+  section + section { margin-top: clamp(3.2rem, 7vw, 5.5rem); }
+  h2 { font: 400 clamp(19px, 2.6vw, 28px)/1.5 var(--px); margin: 0 0 0.9rem; color: var(--ink); }
+  .lead { margin: 0 0 1.6rem; max-width: 40rem; font-size: 1.08rem; }
+  .pad { padding: clamp(1.4rem, 3vw, 2.2rem); }
 
-  article { border-top: 1px solid var(--line); padding: 2.2rem 0 2.4rem; display: grid; grid-template-columns: 9.5rem 1fr; gap: 0 1.5rem; }
-  article:last-child { border-bottom: 1px solid var(--line); }
-  .area { font-size: 0.9rem; color: var(--muted); padding-top: 0.28rem; }
-  h3 { font-size: 1.22rem; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 0.15rem; }
-  .kind { color: var(--muted); margin: 0 0 0.9rem; font-size: 0.97rem; }
+  .card { display: grid; grid-template-columns: 200px 1fr; gap: 1.4rem 2.2rem; align-items: start; }
+  .card canvas, .shot canvas { width: 100%; background: var(--space); }
+  .card h2 { margin-bottom: 0.6rem; }
+  .card p { margin: 0 0 1rem; max-width: 40rem; }
+  .marks { list-style: none; margin: 1.2rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8rem; }
+  .marks li { display: flex; gap: 0.8rem; align-items: center; border-top: 3px solid var(--ink); padding-top: 0.8rem; line-height: 1.35; }
+  .marks canvas { width: 44px; flex: none; background: none; }
+  .marks span { display: block; color: var(--soft); font-size: 0.93rem; }
+
+  article { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); }
+  article + article { margin-top: 2rem; }
+  .shot { margin: 6px 0 6px 6px; }
+  .shot canvas { height: 100%; object-fit: cover; object-position: bottom; }
+  article h3 { font: 400 clamp(14px, 1.7vw, 18px)/1.6 var(--px); margin: 0 0 0.2rem; }
+  .kind { color: var(--teal); margin: 0 0 0.9rem; font-weight: 600; }
   article p { margin: 0 0 0.9rem; }
-  ul.facts { margin: 0 0 1rem; padding: 0; list-style: none; font-size: 0.97rem; }
-  ul.facts li { position: relative; padding-left: 1.1rem; margin-bottom: 0.35rem; }
-  ul.facts li::before { content: ""; position: absolute; left: 0; top: 0.78em; width: 0.45rem; height: 1px; background: var(--muted); }
-  .limit { font-size: 0.97rem; color: var(--muted); }
-  .limit b { font-weight: 500; color: var(--ink); }
-  .more { font-size: 0.95rem; margin: 1.1rem 0 0; display: flex; gap: 1.4rem; flex-wrap: wrap; }
-  @media (max-width: 40rem) { article { grid-template-columns: 1fr; } .area { padding: 0 0 0.5rem; } }
+  ul.facts { margin: 0 0 1rem; padding: 0; list-style: none; }
+  ul.facts li { position: relative; padding-left: 1.3rem; margin-bottom: 0.45rem; }
+  ul.facts li::before { content: ""; position: absolute; left: 0; top: 0.55em; width: 8px; height: 8px; background: var(--red); }
+  .limit { border-top: 3px dotted var(--soft); padding-top: 0.8rem; }
+  .go { display: inline-block; font-weight: 600; color: var(--red); padding: 0.5rem 0; }
+  .go:hover { color: var(--ink); }
 
-  .two { display: grid; grid-template-columns: 9.5rem 1fr; gap: 0 1.5rem; border-top: 1px solid var(--line); padding: 1.6rem 0; }
-  .two:last-child { border-bottom: 1px solid var(--line); }
-  .two h2 { margin: 0; padding-top: 0.12rem; }
-  .two p { margin: 0 0 0.7rem; }
-  .two p:last-child { margin: 0; }
-  .two ol { margin: 0; padding: 0; list-style: none; }
-  .two ol li { margin-bottom: 0.5rem; }
-  .two ol li:last-child { margin: 0; }
-  .two ol b { font-weight: 600; }
-  .two ol span { color: var(--muted); }
-  .quiet { color: var(--muted); font-size: 0.97rem; }
-  @media (max-width: 40rem) { .two { grid-template-columns: 1fr; } .two h2 { padding: 0 0 0.5rem; } }
+  .sig { list-style: none; margin: 0; padding: 0; }
+  .sig li { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) auto; gap: 0.2rem 1.6rem; align-items: baseline; padding: 1rem 0; }
+  .sig li + li { border-top: 3px dotted var(--soft); }
+  .sig b { font-size: 1.08rem; }
+  .sig span { color: var(--soft); }
+  .duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem; }
+  .duo ol { margin: 0; padding: 0; list-style: none; }
+  .duo ol li { margin-bottom: 0.8rem; }
+  .duo ol li:last-child { margin: 0; }
+  .duo b { display: block; }
+  .duo span, .duo dd { color: var(--soft); }
+  .duo dl { margin: 1.1rem 0 0; display: grid; grid-template-columns: 7rem 1fr; gap: 0.5rem 1rem; border-top: 3px dotted var(--soft); padding-top: 1rem; }
+  .duo dt { font-weight: 600; }
+  .duo dd { margin: 0; }
+  .duo p { margin: 0; }
 
-  footer { padding: 0 0 4rem; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font-size: 0.9rem; color: var(--muted); }
-  footer nav a { color: var(--ink); }
-  @media print { a { text-decoration: none; } header nav, footer nav { display: none; } }
+  footer { position: relative; background: var(--space); color: #fbf6ea; overflow: hidden; }
+  footer canvas { width: 100%; }
+  footer .end { position: absolute; left: 0; right: 0; top: 0; padding: clamp(1.6rem, 4vw, 2.6rem) max(1.1rem, 4vw); }
+  footer .in { display: flex; justify-content: space-between; gap: 0.6rem 2rem; flex-wrap: wrap; }
+  footer p { margin: 0; max-width: 34rem; }
+  footer nav { display: flex; flex-wrap: wrap; gap: 0.2rem 1.4rem; }
+  footer nav a { white-space: nowrap; min-width: max-content; }
+
+  @media (max-width: 760px) {
+    article, .card, .duo { grid-template-columns: minmax(0, 1fr); }
+    .shot { margin: 6px 6px 0; }
+    .card canvas.me { width: 132px; }
+    .marks { grid-template-columns: minmax(0, 1fr); }
+    .sig li { grid-template-columns: minmax(0, 1fr); }
+    .bar nav { gap: 0 1.1rem; }
+    .shot canvas { aspect-ratio: 120 / 104; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  @media print { .shot, footer canvas, .bar nav { display: none; } .world { display: none; } .top, .land, footer { background: none; color: #000; } footer .end { position: static; } }
 </style>
 </head>
 <body>
-<div class="wrap">
+<a class="skip" href="#card">Skip the map and read the page</a>
 
-<header>
-  <div class="id"><b>JB</b><span>iconbaypark</span></div>
-  <nav aria-label="Profiles">
-    <a href="https://github.com/iconbaypark2900" rel="me">GitHub</a>
-    <a href="https://huggingface.co/iconbaypark2900" rel="me">Hugging Face</a>
-  </nav>
+<header class="top" id="top">
+  <div class="bar">
+    <div><b>JB</b>iconbaypark</div>
+    <nav aria-label="Profiles">
+      <a href="#card">Skip the map</a>
+      <a href="https://github.com/iconbaypark2900" rel="me">GitHub</a>
+      <a href="https://huggingface.co/iconbaypark2900" rel="me">Hugging Face</a>
+    </nav>
+  </div>
+  <h1>I build research systems whose results can be checked.</h1>
 </header>
 
-<main>
-
-<div class="intro">
-  <h1>I build research systems whose results can be checked.</h1>
-  <p>I'm a Qiskit Advocate and a white hat hacker, registered on HackerOne and Gray Swan Arena. My work covers quantum computing, biomedical evidence and AI architecture. The three projects below are public. Each one says what works, how it was tested, and what it does not do yet.</p>
+<div class="world" id="world">
+  <canvas id="game" role="img" aria-label="A lone traveller in a red cloak on a small desert island in space. Four more islands hold an observatory, a greenhouse, a checkpoint and a signal tower. Everything on the map is also written out below."></canvas>
+  <div class="place" id="place">Landing site</div>
+  <div class="talk" id="talk" hidden><div class="box">
+    <p id="say" aria-hidden="true"></p>
+    <div class="act" id="act"></div>
+    <div class="sr" id="live" aria-live="polite"></div>
+  </div></div>
 </div>
 
-<section aria-labelledby="work">
-  <h2 id="work">Selected work</h2>
+<main class="land"><div class="in">
 
-  <article>
-    <div class="area">Quantum</div>
-    <div>
-      <h3>Quantum Practitioner Lab</h3>
-      <p class="kind">Quantum methods measured against classical baselines</p>
-      <p>A quantum engineering lab for simulation, optimization, differential equations and machine learning. Every quantum method runs beside a classical baseline, and the comparison is reported as measured, including when the classical method wins.</p>
-      <ul class="facts">
-        <li>Ten areas are implemented, among them VQE on a real H2 Hamiltonian, QAOA for portfolio selection and Max-Cut, and quantum kernel classification on real Hetionet data.</li>
-        <li>Key results are verified independently in PennyLane, and every tutorial is benchmarked under device noise models.</li>
-        <li>Built on Qiskit 2.x, with a weekly check that runs the tests against Qiskit pre-releases.</li>
+  <section id="card" aria-labelledby="h-card">
+    <div class="box pad card">
+      <canvas class="me" data-art="me" width="40" height="40" aria-hidden="true"></canvas>
+      <div>
+        <h2 id="h-card">Travel card</h2>
+        <p>I'm a Qiskit Advocate and a white hat hacker, registered on HackerOne and Gray Swan Arena. My work covers quantum computing, biomedical evidence and AI architecture.</p>
+        <p>The three projects below are public. Each one says what works, how it was tested, and what it does not do yet.</p>
+        <ul class="marks">
+          <li><canvas data-art="m1" width="16" height="16" aria-hidden="true"></canvas><div><b>Qiskit</b><span>Advocate</span></div></li>
+          <li><canvas data-art="m2" width="16" height="16" aria-hidden="true"></canvas><div><b>HackerOne</b><span>Registered</span></div></li>
+          <li><canvas data-art="m3" width="16" height="16" aria-hidden="true"></canvas><div><b>Gray Swan Arena</b><span>Registered</span></div></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="log" aria-labelledby="h-log">
+    <h2 id="h-log">Selected work</h2>
+
+    <article id="quantum">
+      <div class="shot"><canvas data-art="obs" width="120" height="176" aria-hidden="true"></canvas></div>
+      <div class="box pad">
+        <h3>Quantum Practitioner Lab</h3>
+        <p class="kind">Quantum methods measured against classical baselines</p>
+        <p>A quantum engineering lab for simulation, optimization, differential equations and machine learning. Every quantum method runs beside a classical baseline, and the comparison is reported as measured, including when the classical method wins.</p>
+        <ul class="facts">
+          <li>Ten areas are implemented, among them VQE on a real H2 Hamiltonian, QAOA for portfolio selection and Max-Cut, and quantum kernel classification on real Hetionet data.</li>
+          <li>Key results are verified independently in PennyLane, and every tutorial is benchmarked under device noise models.</li>
+          <li>Built on Qiskit 2.x, with a weekly check that runs the tests against Qiskit pre-releases.</li>
+        </ul>
+        <p class="limit"><b>Not yet:</b> every circuit is small and every result is simulated. The README states this in a section of its own.</p>
+        <a class="go" href="https://github.com/iconbaypark2900/quantum-practitioner-lab">Open the repository</a>
+      </div>
+    </article>
+
+    <article id="biomedical">
+      <div class="shot"><canvas data-art="green" width="120" height="176" aria-hidden="true"></canvas></div>
+      <div class="box pad">
+        <h3>Medical Evidence Graph &amp; Outcomes Lab</h3>
+        <p class="kind">Clinical evidence retrieval and outcomes analytics</p>
+        <p>Evidence from PubMed and ClinicalTrials.gov becomes a knowledge graph that is searched three ways at once: by keyword, by meaning and by graph traversal. Answers keep their citations, and survival and causal analytics run on the same data.</p>
+        <ul class="facts">
+          <li>Survival analysis (Kaplan-Meier, Cox) is tested against simulated cohorts with known hazard ratios.</li>
+          <li>Causal inference (propensity matching, average treatment effect) is tested against a known treatment effect under confounding.</li>
+          <li>Link suggestion and knowledge graph embeddings are evaluated against baselines before they are served.</li>
+        </ul>
+        <p class="limit"><b>Not yet:</b> OIDC and OPA for access control, Vault, Presidio, MLflow and Langfuse are not integrated. The README says so in its status table.</p>
+        <a class="go" href="https://github.com/iconbaypark2900/medical_evidence_graph_outcomes_lab">Open the repository</a>
+      </div>
+    </article>
+
+    <article id="governance">
+      <div class="shot"><canvas data-art="gate" width="120" height="176" aria-hidden="true"></canvas></div>
+      <div class="box pad">
+        <h3>Secure AI Data Governance Control Plane</h3>
+        <p class="kind">A policy decision point on the data path</p>
+        <p>For each request from an app, an agent or a retrieval pipeline, it works out what the data is, evaluates policy, and returns allow, deny or require-approval with binding obligations. The exchange is then sealed in a tamper-evident log.</p>
+        <ul class="facts">
+          <li>Looks inside the payload for personal data and provider credentials, then redacts or tokenises before anything leaves.</li>
+          <li>Fails closed: no matching policy means deny, an internal error means deny, and the service refuses to start without its production secrets.</li>
+          <li>682 tests run with no external services, with further suites against real Postgres and Qdrant.</li>
+        </ul>
+        <p class="limit"><b>What it is not:</b> a scanner, an identity provider, or a substitute for access control at the data store. It cannot govern traffic that does not pass through it.</p>
+        <a class="go" href="https://github.com/iconbaypark2900/secure_ai_data_governance_control_plane">Open the repository</a>
+      </div>
+    </article>
+  </section>
+
+  <section id="signals" aria-labelledby="h-sig">
+    <h2 id="h-sig">Live signals</h2>
+    <p class="lead">Sites I built that you can open and use.</p>
+    <div class="box pad">
+      <ul class="sig">
+        <li><b>Hetionet Full</b><span>A research dashboard for Hetionet investigations: evidence, validation, and a look inside the quantum and classical models.</span><a class="go" href="https://hetqml-web.fly.dev/">Open on fly.io</a></li>
+        <li><b>Hetionet Lite</b><span>A lighter demo of the same dashboard, with sample data.</span><a class="go" href="https://huggingface.co/spaces/iconbaypark2900/Hetionet-Lite">Open on Hugging Face</a></li>
+        <li><b>Quantum Portfolio Lab</b><span>Quantum-inspired portfolio optimization, run in your browser on simulated market data.</span><a class="go" href="https://huggingface.co/spaces/iconbaypark2900/quantum-portfolio-lab">Open on Hugging Face</a></li>
       </ul>
-      <p class="limit"><b>Not yet:</b> every circuit is small and every result is simulated. The README states this in a section of its own.</p>
-      <p class="more"><a href="https://github.com/iconbaypark2900/quantum-practitioner-lab">Repository</a></p>
     </div>
-  </article>
+  </section>
 
-  <article>
-    <div class="area">Biomedical</div>
-    <div>
-      <h3>Medical Evidence Graph &amp; Outcomes Lab</h3>
-      <p class="kind">Clinical evidence retrieval and outcomes analytics</p>
-      <p>Evidence from PubMed and ClinicalTrials.gov becomes a knowledge graph that is searched three ways at once: by keyword, by meaning and by graph traversal. Answers keep their citations, and survival and causal analytics run on the same data.</p>
-      <ul class="facts">
-        <li>Survival analysis (Kaplan-Meier, Cox) is tested against simulated cohorts with known hazard ratios.</li>
-        <li>Causal inference (propensity matching, average treatment effect) is tested against a known treatment effect under confounding.</li>
-        <li>Link suggestion and knowledge graph embeddings are evaluated against baselines before they are served.</li>
-      </ul>
-      <p class="limit"><b>Not yet:</b> OIDC and OPA for access control, Vault, Presidio, MLflow and Langfuse are not integrated. The README says so in its status table.</p>
-      <p class="more"><a href="https://github.com/iconbaypark2900/medical_evidence_graph_outcomes_lab">Repository</a></p>
+  <section class="duo" aria-label="Approach and setup">
+    <div id="rules">
+      <h2>How I work</h2>
+      <div class="box pad"><ol>
+        <li><b>Artifacts over claims.</b> <span>Files, metrics, commands and outputs are exposed.</span></li>
+        <li><b>Baselines before novelty.</b> <span>Classical methods stay visible beside quantum or agentic ones.</span></li>
+        <li><b>Provenance at every boundary.</b> <span>The data, model, backend and run are identified.</span></li>
+        <li><b>Promotion is a decision.</b> <span>A run that finishes is not automatically a result.</span></li>
+        <li><b>Failures stay on the record.</b> <span>Weak results and blocked gates are evidence too.</span></li>
+      </ol></div>
     </div>
-  </article>
-
-  <article>
-    <div class="area">AI architecture</div>
-    <div>
-      <h3>Secure AI Data Governance Control Plane</h3>
-      <p class="kind">A policy decision point on the data path</p>
-      <p>For each request from an app, an agent or a retrieval pipeline, it works out what the data is, evaluates policy, and returns allow, deny or require-approval with binding obligations. The exchange is then sealed in a tamper-evident log.</p>
-      <ul class="facts">
-        <li>Looks inside the payload for personal data and provider credentials, then redacts or tokenises before anything leaves.</li>
-        <li>Fails closed: no matching policy means deny, an internal error means deny, and the service refuses to start without its production secrets.</li>
-        <li>682 tests run with no external services, with further suites against real Postgres and Qdrant.</li>
-      </ul>
-      <p class="limit"><b>What it is not:</b> a scanner, an identity provider, or a substitute for access control at the data store. It cannot govern traffic that does not pass through it.</p>
-      <p class="more"><a href="https://github.com/iconbaypark2900/secure_ai_data_governance_control_plane">Repository</a></p>
+    <div id="setup">
+      <h2>What I carry</h2>
+      <div class="box pad">
+        <p>I serve models and run experiments on two local workstations, an NVIDIA DGX Spark and a GMKtec EVO-X2.</p>
+        <dl>
+          <dt>Languages</dt><dd>Python, TypeScript, SQL</dd>
+          <dt>Learning</dt><dd>PyTorch, scikit-learn, NetworkX</dd>
+          <dt>Quantum</dt><dd>Qiskit, PennyLane, CUDA-Q</dd>
+          <dt>Systems</dt><dd>FastAPI, Next.js, Docker, PostgreSQL, Neo4j, Qdrant</dd>
+        </dl>
+      </div>
     </div>
-  </article>
-</section>
+  </section>
 
-<section aria-label="Approach and setup">
-  <div class="two">
-    <h2>How I work</h2>
-    <ol>
-      <li><b>Artifacts over claims.</b> <span>Files, metrics, commands and outputs are exposed.</span></li>
-      <li><b>Baselines before novelty.</b> <span>Classical methods stay visible beside quantum or agentic ones.</span></li>
-      <li><b>Provenance at every boundary.</b> <span>The data, model, backend and run are identified.</span></li>
-      <li><b>Promotion is a decision.</b> <span>A run that finishes is not automatically a result.</span></li>
-      <li><b>Failures stay on the record.</b> <span>Weak results and blocked gates are evidence too.</span></li>
-    </ol>
-  </div>
-  <div class="two">
-    <h2>Setup</h2>
-    <div>
-      <p>I serve models and run experiments on two local workstations, an NVIDIA DGX Spark and a GMKtec EVO-X2.</p>
-      <p class="quiet">Python, TypeScript, SQL · PyTorch, scikit-learn, NetworkX · Qiskit, PennyLane, CUDA-Q · FastAPI, Next.js, Docker, PostgreSQL, Neo4j, Qdrant</p>
-    </div>
-  </div>
-  <div class="two">
-    <h2>More</h2>
-    <p>Further public systems, covering orbital tracking, quantitative finance and grounded generation, are on <a href="https://github.com/iconbaypark2900">GitHub</a>.</p>
-  </div>
-</section>
-
-</main>
+</div></main>
 
 <footer>
-  <span>JB · iconbaypark</span>
-  <nav aria-label="Profiles, repeated">
-    <a href="https://github.com/iconbaypark2900" rel="me">GitHub</a>
-    <a href="https://huggingface.co/iconbaypark2900" rel="me">Hugging Face</a>
-  </nav>
+  <canvas id="dusk" height="110" aria-hidden="true"></canvas>
+  <div class="end"><div class="in">
+    <p>Further public systems, covering orbital tracking, quantitative finance and grounded generation, are on <a href="https://github.com/iconbaypark2900">GitHub</a>.</p>
+    <nav aria-label="Profiles, repeated">
+      <a href="#top">Back to the map</a>
+      <a href="https://github.com/iconbaypark2900" rel="me">GitHub</a>
+      <a href="https://huggingface.co/iconbaypark2900" rel="me">Hugging Face</a>
+    </nav>
+  </div></div>
 </footer>
 
-</div>
+<script>
+{
+const $ = id => document.getElementById(id), T = 16, W = 52, H = 34;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const K = '#2b1f33', C = { K, W: '#fbf6ea', w: '#c9c3cf', V: '#2f6b7a', v: '#a6e3e0', R: '#e4483d', r: '#a92d3a', B: '#5b3b46', G: '#8b93a6', g: '#5f6680', Y: '#ffe08a' };
+const mk = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); return c; };
+const R = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x | 0, y | 0, w | 0, h | 0); };
+const rnd = (x, y) => { let n = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+
+/* A round shape, lit from the upper left. half = draw only the top half. */
+const ball = (g, cx, cy, rx, ry, base, dark, light, half) => {
+  for (let y = -ry; y <= (half ? 0 : ry); y++) {
+    const h = Math.round(rx * Math.sqrt(Math.max(0, 1 - (y * y) / (ry * ry))));
+    R(g, cx - h - 1, cy + y, h * 2 + 3, 1, K);
+    for (let x = -h; x <= h; x++) {
+      const s = x / rx * 0.75 + y / ry * 0.6, d = (x + y) & 1;
+      R(g, cx + x, cy + y, 1, 1, s > 0.42 || (s > 0.28 && d) ? dark : s < -0.62 || (s < -0.5 && d) ? light : base);
+    }
+  }
+  R(g, cx - Math.round(rx * 0.3), cy - ry - 1, Math.round(rx * 0.6) + 1, 1, K);
+};
+
+/* ---- the traveller ---- */
+const head = ['', '.....KKKKKK', '....KWWWWWWK', '...KWWWWWWWWK'];
+const legs = [['....KBBKKBBK', '....KKK..KKK'], ['....KBBKKKK', '....KKK'], ['.....KKKKBBK', '.........KKK']];
+const front = [...head, '...KWVVVVVVWK', '...KWVvvVVVWK', '...KwVVVVVVwK', '....KwwwwwwK', '...KRRRRRRRRK', '..KRRRRRrRRRRK', '..KRRRRRrRRRrK', '..KWRRRRrRRrWK', '...KrRRRRRRrK', '....KrrrrrrK'];
+const back = [...head, '...KWWWWWWWWK', '...KWWWWWWWwK', '...KwWWWWWwwK', '....KwwwwwwK', '...KRRGGGGRRK', '..KRRRGggGRRRK', '..KRRRGggGRRrK', '..KWRRGGGGRrWK', '...KrRRRRRRrK', '....KrrrrrrK'];
+const side = [...head, '...KVVVVWWWWK', '...KvVVVWWWwK', '...KVVVVWWwwK', '....KwwwwwwK', '....KRRRRRRKK', '...KRRRRRRrGgK', '...KRRRWRRrGgK', '...KRRRWRrrGgK', '....KrRRRrrKK', '....KrrrrrK'];
+const sideLegs = [['.....KBBBK', '.....KKKKK'], ['....KBBKBBK', '....KKK.KKK'], ['.....KBBBK', '.....KKKKK']];
+const paint = (rows, flip) => mk(16, 16, g => rows.forEach((r, y) => [...r].forEach((ch, x) => C[ch] && R(g, flip ? 15 - x : x, y, 1, 1, C[ch]))));
+const set = (body, lg, flip) => lg.map(l => paint([...body, ...l], flip));
+const hero = { down: set(front, legs), up: set(back, legs), left: set(side, sideLegs), right: set(side, sideLegs, true) };
+
+/* ---- buildings ---- */
+const shade = (g, x, y, w) => { for (let i = 0; i < 5; i++) R(g, x + i * 2, y + i - 2, w - i * 2 + 6, 1, 'rgba(66,28,52,.34)'); };
+const wall = (g, x, y, w, h) => { R(g, x - 1, y - 1, w + 2, h + 2, K); R(g, x, y, w, h, '#f1e2c6'); R(g, x + w * 0.68, y, w * 0.32 + 1, h, '#cba98f'); R(g, x, y, w, 2, '#fffaf0'); for (let j = 6; j < h; j += 6) for (let i = (j / 6 & 1) * 5; i < w - 4; i += 10) R(g, x + i, y + j, 5, 1, '#d9c0a0'); };
+const lit = (g, x, y, w, h) => { R(g, x - 1, y - 1, w + 2, h + 2, K); R(g, x, y, w, h, '#ffe08a'); R(g, x, y, w, 1, '#fff6cf'); R(g, x + w / 2, y, 1, h, '#b7793f'); };
+const art = {
+  ship: mk(52, 68, g => {
+    shade(g, 8, 63, 34);
+    for (let i = 0; i < 18; i++) { const w = 2 + i * 0.62; R(g, 17 - w - 1, 42 + i, w + 2, 1, K); R(g, 17 - w, 42 + i, w, 1, C.R); R(g, 35, 42 + i, w + 2, 1, K); R(g, 35, 42 + i, w + 1, 1, C.r); }
+    R(g, 5, 60, 13, 1, K); R(g, 35, 60, 13, 1, K);
+    for (let y = 2; y < 58; y++) {
+      const t = (y - 2) / 56, h = Math.round(t < 0.5 ? 11 * Math.sqrt(1 - (1 - t / 0.5) ** 2) : 11 - 4 * ((t - 0.5) / 0.5) ** 2);
+      R(g, 26 - h - 1, y, h * 2 + 2, 1, K); const nose = y < 17, band = y > 45 && y < 49;
+      R(g, 26 - h, y, h * 2, 1, nose || band ? C.R : C.W); R(g, 26 + h * 0.35, y, h * 0.65 + 0.9, 1, nose || band ? C.r : C.w);
+      if (y & 1) R(g, 26 + h * 0.35 - 1, y, 1, 1, nose || band ? C.r : C.w); if (y === 17) R(g, 26 - h, y, h * 2, 1, K);
+    }
+    ball(g, 26, 29, 5, 5, C.V, '#1f4a5c', C.v); R(g, 20, 58, 12, 4, K); R(g, 21, 58, 10, 3, C.g); R(g, 21, 58, 4, 3, C.G);
+  }),
+  obs: mk(72, 76, g => {
+    shade(g, 6, 72, 60); wall(g, 7, 46, 56, 26);
+    ball(g, 35, 45, 25, 27, '#4f9a9c', '#2f6b7a', '#a6dfd2', true); R(g, 8, 44, 54, 4, K); R(g, 9, 45, 52, 2, '#7fb9ad');
+    for (let i = 0; i < 24; i++) R(g, 27 - i * 0.12, 20 + i, 9, 1, i < 1 ? K : '#17303f');
+    for (let i = 0; i < 22; i++) R(g, 29 - i, 34 - i, 10, 4, K);
+    for (let i = 0; i < 22; i++) { R(g, 30 - i, 34 - i, 5, 3, C.W); R(g, 35 - i, 35 - i, 3, 2, C.w); }
+    for (let i = 0; i < 12; i++) R(g, 4 + i, 17 - i, 4, 4, K); for (let i = 1; i < 11; i++) R(g, 5 + i, 17 - i, 2, 2, C.v);
+    R(g, 29, 55, 13, 17, K); R(g, 30, 56, 11, 16, '#5b3b46'); R(g, 30, 56, 5, 16, '#7a4f55'); R(g, 38, 64, 2, 2, C.Y); lit(g, 13, 55, 9, 8); lit(g, 49, 55, 9, 8);
+  }),
+  green: mk(84, 66, g => {
+    shade(g, 5, 62, 74);
+    ball(g, 41, 54, 36, 44, '#1f5a5f', '#17464f', '#2d7472', true);
+    [[20, 48, 9, '#4f9b5a'], [62, 48, 9, '#3f8552'], [30, 40, 9, '#5fae62'], [52, 38, 10, '#4f9b5a'], [41, 28, 8, '#74c06c'], [41, 49, 12, '#3f8552']].forEach(([x, y, r, c]) => { for (let j = -r; j <= r; j++) { const h = Math.round(Math.sqrt(r * r - j * j)); R(g, x - h, y + j, h * 2, 1, c); if (j < -r / 3) R(g, x - h * 0.6, y + j, h * 0.7, 1, '#9ad98a'); if (j > r / 3) R(g, x - h, y + j, h * 2, 1, '#2f6e4b'); } });
+    [[34, 34], [56, 33], [22, 44], [63, 45], [44, 25], [48, 43]].forEach(([x, y], i) => R(g, x, y, 3, 3, i & 1 ? C.Y : C.R));
+    for (let y = 10; y < 54; y++) { const h = 36 * Math.sqrt(1 - ((54 - y) / 44) ** 2); for (const k of [-0.62, -0.2, 0.2, 0.62]) R(g, 41 + h * k, y, 1, 1, '#d8f3ea'); if (y === 24 || y === 39) R(g, 41 - h, y, h * 2, 1, '#d8f3ea'); if (y > 16 && y < 34) R(g, 41 - h * 0.82, y, 2, 1, '#fffaf0'); }
+    R(g, 3, 53, 77, 10, K); R(g, 4, 54, 75, 8, '#f1e2c6'); R(g, 56, 54, 23, 8, '#cba98f'); R(g, 4, 54, 75, 2, '#fffaf0');
+    R(g, 33, 42, 17, 21, K); R(g, 34, 43, 15, 19, '#bfe8de'); R(g, 34, 43, 5, 19, '#eafaf4'); R(g, 41, 43, 1, 19, K); R(g, 39, 52, 1, 3, K); R(g, 43, 52, 1, 3, K);
+  }),
+  gate: mk(76, 72, g => {
+    shade(g, 4, 68, 68);
+    for (let y = 26; y < 66; y += 5) { R(g, 21, y, 34, 2, '#a6e3d4'); R(g, 21, y + 2, 34, 1, '#4f9a9c'); }
+    [[5, 0], [54, 1]].forEach(([x, i]) => { wall(g, x, 18, 16, 50); R(g, x - 3, 64, 22, 5, K); R(g, x - 2, 65, 20, 3, '#cba98f'); R(g, x + 3, 5, 10, 11, K); R(g, x + 1, 4, 14, 3, K); R(g, x + 4, 7, 8, 8, i ? '#a6e3d4' : '#ff9f45'); R(g, x + 6, 8, 3, 5, '#fff6cf'); });
+    R(g, 1, 16, 74, 10, K); R(g, 2, 17, 72, 8, '#f1e2c6'); R(g, 2, 17, 72, 2, '#fffaf0'); R(g, 52, 19, 22, 6, '#cba98f');
+    for (let i = 0; i < 24; i++) { const h = i < 13 ? 10 : Math.max(0, 10 - (i - 13)); R(g, 38 - h - 1, 9 + i, h * 2 + 2, 1, K); if (h) { R(g, 38 - h, 9 + i, h * 2, 1, C.V); R(g, 38, 9 + i, h, 1, '#1f4a5c'); } }
+    R(g, 27, 8, 22, 1, K); R(g, 33, 16, 3, 5, C.Y); R(g, 35, 20, 3, 4, C.Y); R(g, 37, 17, 3, 5, C.Y); R(g, 39, 14, 3, 5, C.Y);
+  }),
+  dish: mk(64, 84, g => {
+    shade(g, 14, 80, 34); wall(g, 14, 62, 34, 18); lit(g, 19, 67, 8, 6); R(g, 34, 66, 9, 14, K); R(g, 35, 67, 7, 13, '#5b3b46');
+    for (let y = 30; y < 61; y++) { const h = 4 + (y - 30) * 0.22; R(g, 31 - h, y, 2, 1, K); R(g, 31 + h, y, 2, 1, K); const z = (y - 30) % 10 / 10; R(g, 31 - h + z * h * 2, y, 2, 1, C.g); R(g, 31 + h - z * h * 2, y, 2, 1, C.g); }
+    for (let i = -18; i <= 18; i++) { const w = Math.round(9 * Math.sqrt(1 - (i / 18.5) ** 2)); for (let j = -w; j <= w; j++) { const x = 30 + i * 0.8 + j * 0.62, y = 22 + i * 0.78 - j * 0.62; R(g, x - 1, y - 1, 4, 4, K); } }
+    for (let i = -17; i <= 17; i++) { const w = Math.round(8 * Math.sqrt(1 - (i / 17.5) ** 2)); for (let j = -w; j <= w; j++) { const x = 30 + i * 0.8 + j * 0.62, y = 22 + i * 0.78 - j * 0.62; R(g, x, y, 2, 2, j < -w * 0.45 ? C.G : i > 6 ? C.w : C.W); } }
+    for (let i = 0; i < 16; i++) R(g, 31 + i, 20 - i * 0.8, 2, 2, K); R(g, 46, 5, 5, 5, K); R(g, 47, 6, 3, 3, C.R);
+  }),
+  tent: mk(40, 30, g => {
+    shade(g, 4, 27, 32);
+    for (let y = 0; y < 24; y++) { const h = y * 0.75; R(g, 19 - h - 1, 3 + y, h * 2 + 3, 1, K); R(g, 19 - h, 3 + y, h * 2 + 1, 1, '#4f9a9c'); R(g, 19 + h * 0.2, 3 + y, h * 0.8 + 1, 1, '#2f6b7a'); if (y % 6 < 2) R(g, 19 - h, 3 + y, h * 1.2, 1, '#a6dfd2'); if (y > 7) R(g, 19 - (y - 7) * 0.32, 3 + y, (y - 7) * 0.64, 1, K); }
+    R(g, 1, 27, 38, 1, K); R(g, 18, 0, 2, 4, K);
+  }),
+  sign: mk(16, 18, g => { shade(g, 3, 16, 9); R(g, 7, 9, 3, 8, K); R(g, 8, 9, 1, 7, '#b7793f'); R(g, 1, 1, 14, 9, K); R(g, 2, 2, 12, 7, '#d99a5e'); R(g, 2, 2, 12, 1, '#f3cf98'); R(g, 4, 4, 8, 1, K); R(g, 4, 6, 5, 1, K); })
+};
+const fire = [0, 1].map(f => mk(16, 18, g => { shade(g, 3, 16, 9); R(g, 2, 13, 12, 4, K); R(g, 3, 14, 10, 1, '#b7793f'); R(g, 3, 15, 10, 1, '#5b3b46'); const s = f ? 1 : 0; R(g, 5, 7 - s, 6, 7 + s, C.R); R(g, 6 + s, 4, 3, 4, C.R); R(g, 6, 9, 4, 5, '#ff9f45'); R(g, 7, 11 - s, 2, 3, '#fff6cf'); }));
+
+/* ---- the map: five islands and the light bridges between them ---- */
+const isles = [
+  { n: 'Landing site', x: 26, y: 15, a: 7.5, b: 4.6 }, { n: 'Quantum observatory', x: 8, y: 6, a: 5.6, b: 4 }, { n: 'Evidence greenhouse', x: 44, y: 6, a: 5.8, b: 4 },
+  { n: 'Signal tower', x: 8, y: 24, a: 5.6, b: 4 }, { n: 'The checkpoint', x: 44, y: 24, a: 5.6, b: 4 }];
+const grid = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => isles.some(i => ((x - i.x) / i.a) ** 2 + ((y - i.y) / i.b) ** 2 < 1) ? 1 : 0));
+const bridge = [];
+for (const [x0, x1, y0, y1, vx, r] of [[14, 22, 8, 11, 22, 7], [30, 38, 8, 11, 30, 7], [14, 22, 19, 22, 22, 23], [30, 38, 19, 22, 30, 23]]) { for (let x = x0; x <= x1; x++) bridge.push([x, r]); for (let y = y0; y <= y1; y++) bridge.push([vx, y]); }
+bridge.forEach(([x, y]) => { if (!grid[y][x]) grid[y][x] = 2; });
+/* id, art, first tile, last tile, bottom row, rows deep */
+const things = [
+  { id: 'ship', a: art.ship, x0: 23, x1: 24, y: 13, d: 1 }, { id: 'quantum', a: art.obs, x0: 6, x1: 9, y: 5, d: 2 }, { id: 'biomedical', a: art.green, x0: 42, x1: 46, y: 5, d: 2 },
+  { id: 'governance', a: art.gate, x0: 42, x1: 45, y: 23, d: 2 }, { id: 'signals', a: art.dish, x0: 6, x1: 8, y: 23, d: 2 }, { id: 'rules', a: art.tent, x0: 29, x1: 30, y: 16, d: 1 },
+  { id: 'rules', a: fire, x0: 28, x1: 28, y: 17, d: 1 }, { id: 'sign', a: art.sign, x0: 27, x1: 27, y: 13, d: 1 }];
+const solid = {};
+things.forEach(t => { const w = (t.a[0] || t.a).width, h = (t.a[0] || t.a).height; t.px = (t.x0 + t.x1 + 1) * T / 2 - w / 2; t.base = (t.y + 1) * T; t.py = t.base - h + 1; t.w = w; t.h = h; for (let x = t.x0; x <= t.x1; x++) for (let y = t.y; y > t.y - t.d; y--) solid[x + ',' + y] = t; });
+const free = (x, y) => x >= 0 && y >= 0 && x < W && y < H && grid[y][x] && !solid[x + ',' + y];
+
+const ground = mk(W * T, H * T, g => {
+  const w = W * T, h = H * T, land = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const wob = Math.sin(x / 17) * 2.2 + Math.sin(y / 11 + x / 29) * 2.4;
+    land[y * w + x] = isles.some(i => Math.hypot((x - 8 - i.x * T) / (i.a * T + 9 + wob), (y - 8 - i.y * T) / (i.b * T + 9 + wob)) < 1) ? 1 : 0;
+  }
+  const at = (x, y) => y >= 0 && x >= 0 && x < w && y < h && land[y * w + x];
+  const drop = new Int16Array(w).fill(-1);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (at(x, y)) {
+      drop[x] = 0;
+      const rip = (y + 3 * Math.sin(x / 13) + 2 * Math.sin(x / 5 + y / 20)) % 13, patch = Math.sin(x / 37 + 1) + Math.sin(y / 23 + x / 61), n = rnd(x, y);
+      let c = '#e7b579'; if (patch > 0.9 || (patch > 0.65 && (x + y) & 1)) c = '#dca66b'; if (rip >= 0 && rip < 1 && rnd(x >> 3, y >> 2) > 0.35) c = '#cf935b'; if (n > 0.994) c = '#b8784a'; if (n < 0.004) c = '#fbe0b0';
+      if (!at(x, y - 2) || !at(x - 2, y)) c = '#fbdca6'; if (!at(x + 2, y)) c = '#c4834f'; if (!at(x, y + 2)) c = '#b8784a';
+      R(g, x, y, 1, 1, c);
+    } else if (drop[x] >= 0) {
+      const d = ++drop[x], len = 17 + rnd(x >> 2, 7) * 9 + Math.sin(x / 9) * 5;
+      if (d > len) { drop[x] = -1; continue; }
+      const s = rnd(x >> 1, 3) > 0.6;
+      R(g, x, y, 1, 1, d < 2 ? K : d > len - 2 ? '#241d33' : d < 9 ? (s ? '#8d5149' : '#a3614d') : d < 16 ? (s ? '#5f3a48' : '#74464a') : '#432c42');
+    }
+  }
+  for (const i of isles) for (let k = 0; k < 7; k++) {
+    const x = Math.round((i.x + (rnd(k, i.x) - 0.5) * i.a * 1.5) * T), y = Math.round((i.y + (rnd(i.y + k, 9) - 0.5) * i.b * 1.5) * T), tx = x / T | 0, ty = y / T | 0;
+    if (!free(tx, ty) || !free(tx + 1, ty)) continue;
+    if (k % 3 === 0) { for (let j = -4; j <= 4; j++) { const q = Math.round(9 * Math.sqrt(1 - (j / 4.5) ** 2)); R(g, x + 9 - q, y + j, q * 2, 1, j < 1 ? '#b8784a' : '#cf935b'); R(g, x + 9 - q, y + j, 2, 1, '#96583f'); if (j > 2) R(g, x + 9 - q, y + j, q * 2, 1, '#fbdca6'); } }
+    else if (k % 3 === 1) { R(g, x, y + 2, 9, 5, K); R(g, x + 1, y, 6, 3, K); R(g, x + 1, y + 2, 7, 4, '#a3614d'); R(g, x + 2, y + 1, 4, 3, '#d99a5e'); R(g, x + 1, y + 7, 11, 1, 'rgba(66,28,52,.34)'); }
+    else { R(g, x + 3, y, 2, 7, '#2f6e4b'); R(g, x, y + 2, 2, 3, '#2f6e4b'); R(g, x + 1, y + 4, 3, 2, '#2f6e4b'); R(g, x + 6, y + 1, 2, 3, '#4f9b5a'); R(g, x + 5, y + 3, 2, 2, '#4f9b5a'); R(g, x + 3, y - 2, 2, 2, C.R); }
+  }
+  bridge.forEach(([x, y]) => { if (at(x * T + 8, y * T + 8)) return; const X = x * T + 1, Y = y * T + 2; R(g, X + 1, Y, 12, 11, K); R(g, X, Y + 1, 14, 9, K); R(g, X + 1, Y + 1, 12, 7, '#a6e3d4'); R(g, X + 1, Y + 1, 12, 2, '#e6fbf3'); R(g, X + 1, Y + 8, 12, 2, '#4f9a9c'); R(g, X + 3, Y + 13, 8, 1, '#2f6b7a'); });
+});
+
+/* ---- the sky ---- */
+const planet = mk(210, 130, g => {
+  const ring = f => { for (let a = 0; a < 6.283; a += 0.004) { if (f !== (Math.sin(a) > 0)) continue; for (const [r, c] of [[1, '#d99a5e'], [0.95, '#e7b579'], [0.9, '#a3614d'], [0.8, '#e7b579'], [0.75, '#8d5149']]) { const x = Math.cos(a) * 98 * r, y = Math.sin(a) * 20 * r; R(g, 105 + x, 65 + y - x * 0.24, 2, 2, c); } } };
+  ring(false);
+  for (let y = -46; y <= 46; y++) { const h = Math.round(Math.sqrt(46 * 46 - y * y)); for (let x = -h; x <= h; x++) { const s = x / 46 * 0.75 + y / 46 * 0.65 + Math.sin(y / 5 + x / 40) * 0.05, d = (x + y) & 1, b = Math.sin(y / 7 + x / 60) > 0.35; R(g, 105 + x, 65 + y, 1, 1, s > 0.62 || (s > 0.48 && d) ? '#17384a' : s > 0.2 || (s > 0.06 && d) ? (b ? '#2b6470' : '#25596a') : b ? '#7fc0b2' : '#4f9a9c'); } }
+  ring(true);
+});
+const stars = Array.from({ length: 230 }, (_, i) => ({ x: rnd(i, 1) * 900, y: rnd(i, 2) * 600, z: rnd(i, 3), t: rnd(i, 4) * 6.28 }));
+const haze = mk(450, 300, g => { for (let y = 0; y < 300; y++) for (let x = 0; x < 450; x++) { const v = Math.sin(x / 71.62) + Math.sin(y / 47.75 + 2) + Math.sin((x / 450 + y / 300) * 12.566) * 0.6; if (v > 1.5 || (v > 0.95 && (x + y) & 1)) R(g, x, y, 1, 1, '#143647'); } });
+
+/* ---- what you find ---- */
+const touch = matchMedia('(pointer: coarse)').matches;
+const lines = {
+  hello: { p: ['Nobody else out here. Just sand, stars and a few lights I left on.', touch ? 'Tap where you want to go. Tap a building to look inside.' : 'Walk with the arrow keys, or click where you want to go. Bump into things to look at them.'] },
+  sign: { p: ['Up left, the observatory. Up right, the greenhouse. Down left, the signal tower. Down right, the checkpoint.', 'It is a quiet walk, whichever way you go.'] },
+  ship: { p: ["My ship. I'm JB.", "I'm a Qiskit Advocate and a white hat hacker, registered on HackerOne and Gray Swan Arena."], l: [['Travel card', '#card']] },
+  quantum: { p: ['The observatory. Every quantum method in here runs beside a classical one.', 'When the classical one wins, I write that down too.'], l: [['Read more', '#quantum'], ['Repository', 'https://github.com/iconbaypark2900/quantum-practitioner-lab']] },
+  biomedical: { p: ['The greenhouse. Medical studies grow into one graph in here.', 'Every answer keeps its citations.'], l: [['Read more', '#biomedical'], ['Repository', 'https://github.com/iconbaypark2900/medical_evidence_graph_outcomes_lab']] },
+  governance: { p: ['The checkpoint. It reads what is inside every request before it goes through.', 'No matching rule means no.'], l: [['Read more', '#governance'], ['Repository', 'https://github.com/iconbaypark2900/secure_ai_data_governance_control_plane']] },
+  signals: { p: ['The signal tower. A few of my sites still answer from out here.'], l: [['Hetionet Full', 'https://hetqml-web.fly.dev/'], ['All signals', '#signals']] },
+  rules: { p: ['My camp. Five rules for a long trip. The last one is that failures stay on the record.'], l: [['The five rules', '#rules']] },
+  all: { p: ['That is the whole map. Thanks for walking it with me.'], l: [['Travel card', '#card']] }
+};
+const seen = new Set(), goals = ['ship', 'quantum', 'biomedical', 'governance', 'signals', 'rules'];
+let talk = null, timer = 0;
+const showPlace = () => { $('place').textContent = p.isle + ' · ' + seen.size + ' of ' + goals.length + ' found'; };
+const act = (label, fn, href) => { const b = document.createElement(href ? 'a' : 'button'); b.textContent = label; if (href) b.href = href; else b.type = 'button'; b.onclick = fn; $('act').append(b); return b; };
+const page = () => {
+  const d = lines[talk.id], s = d.p[talk.i], last = talk.i === d.p.length - 1; clearInterval(timer); $('act').replaceChildren(); $('live').textContent = s;
+  const done = () => { clearInterval(timer); timer = 0; talk.full = true; $('say').textContent = s; };
+  talk.full = false; talk.done = done; let n = 0; $('say').textContent = '';
+  if (calm) done(); else timer = setInterval(() => { n++; $('say').textContent = s.slice(0, n); if (n >= s.length) done(); }, 24);
+  if (last) (d.l || []).forEach(([t, h]) => act(t, () => { if (h[0] === '#') close(); }, h));
+  act(last ? 'Walk on' : 'Next', next);
+};
+const open = id => { held.clear(); p.path = []; talk = { id, i: 0 }; $('talk').hidden = false; if (goals.includes(id)) { seen.add(id); showPlace(); } page(); };
+const close = () => { clearInterval(timer); const id = talk && talk.id; talk = null; $('talk').hidden = true; if (seen.size === goals.length && !seen.done && id !== 'all') { seen.done = 1; open('all'); } };
+const next = () => { if (!talk) return; if (!talk.full) return talk.done(); if (talk.i < lines[talk.id].p.length - 1) { talk.i++; page(); } else close(); };
+
+/* ---- walking ---- */
+const dirs = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
+const p = { x: 26, y: 15, fx: 26, fy: 15, t: 1, dir: 'down', path: [], isle: 'Landing site', steps: 0 };
+const held = new Set(), prints = [];
+const step = (dir, want) => {
+  const [dx, dy] = dirs[dir], x = p.x + dx, y = p.y + dy; p.dir = dir;
+  if (free(x, y)) {
+    if (grid[p.y][p.x] === 1) prints.push({ x: p.x * T + 8, y: p.y * T + 12, v: dx === 0, t: performance.now() }); if (prints.length > 60) prints.shift();
+    p.fx = p.x; p.fy = p.y; p.x = x; p.y = y; p.t = 0; p.steps++;
+    const i = isles.find(i => ((x - i.x) / i.a) ** 2 + ((y - i.y) / i.b) ** 2 < 1); if (i && i.n !== p.isle) { p.isle = i.n; showPlace(); }
+  } else { const s = solid[x + ',' + y]; if (s && (!want || want === s)) open(s.id); }
+};
+const walk = (tx, ty, thing) => {
+  const from = { [p.x + ',' + p.y]: null }, q = [[p.x, p.y]];
+  while (q.length) {
+    const [x, y] = q.shift();
+    for (const d of ['up', 'left', 'right', 'down']) {
+      const nx = x + dirs[d][0], ny = y + dirs[d][1], k = nx + ',' + ny;
+      if (thing ? solid[k] === thing : nx === tx && ny === ty && free(nx, ny)) { const out = [d]; let c = x + ',' + y; while (from[c]) { out.unshift(from[c][1]); c = from[c][0]; } p.path = out; p.goal = thing; return; }
+      if (!(k in from) && free(nx, ny)) { from[k] = [x + ',' + y, d]; q.push([nx, ny]); }
+    }
+  }
+};
+
+/* ---- drawing ---- */
+const cv = $('game'), g = cv.getContext('2d'); let S = 3, VW = 1, VH = 1, cam = { x: 0, y: 0 }, last = 0, on = true;
+const size = () => { const b = $('world').getBoundingClientRect(); S = b.width < 620 ? 2 : b.width < 1500 ? 3 : 4; VW = Math.ceil(b.width / S); VH = Math.ceil(b.height / S); cv.width = VW; cv.height = VH; cv.style.width = VW * S + 'px'; cv.style.height = VH * S + 'px'; draw(performance.now()); };
+const wrap = (v, m) => ((v % m) + m) % m;
+const draw = now => {
+  const px = (p.fx + (p.x - p.fx) * p.t) * T, py = (p.fy + (p.y - p.fy) * p.t) * T;
+  cam.x = Math.round(px + 8 - VW / 2); cam.y = Math.round(py + 8 - VH * 0.47);
+  R(g, 0, 0, VW, VH, '#0f2a3a');
+  const hx = -wrap(Math.round(cam.x * 0.1), 450), hy = -wrap(Math.round(cam.y * 0.1), 300); for (let x = hx; x < VW; x += 450) for (let y = hy; y < VH; y += 300) g.drawImage(haze, x, y);
+  for (const s of stars) { const k = 0.12 + s.z * 0.25, x = wrap(s.x - cam.x * k, 900), y = wrap(s.y - cam.y * k, 600); if (x > VW || y > VH) continue; const b = calm || Math.sin(now / 900 + s.t) > -0.6; R(g, x, y, 1, 1, s.z > 0.72 && b ? '#fbf6ea' : '#6f9ba3'); if (s.z > 0.95 && b) { R(g, x - 1, y, 3, 1, '#d8f3ea'); R(g, x, y - 1, 1, 3, '#d8f3ea'); } }
+  g.drawImage(planet, Math.round(VW * 0.86 - 105 - (cam.x - 424 + VW / 2) * 0.16), Math.round(VH * 0.3 - 65 - (cam.y - 248 + VH * 0.47) * 0.16));
+  if (!calm) { const q = now % 9000; if (q < 700) { const a = q / 700, k = Math.floor(now / 9000), X = rnd(k, 5) * VW * 0.7 + a * 90, Y = rnd(k, 6) * VH * 0.4 + a * 34; for (let i = 0; i < 9; i++) R(g, X - i * 3, Y - i * 1.1, 2, 1, i < 3 ? '#fbf6ea' : '#6f9ba3'); } }
+  g.drawImage(ground, -cam.x, -cam.y);
+  for (const f of prints) { const age = now - f.t; if (age > 14000 && !calm) continue; const c = age > 9000 ? '#d59c63' : '#b8784a', X = f.x - cam.x, Y = f.y - cam.y; if (f.v) { R(g, X - 3, Y - 2, 2, 3, c); R(g, X + 1, Y + 2, 2, 3, c); } else { R(g, X - 4, Y, 3, 2, c); R(g, X + 2, Y + 2, 3, 2, c); } }
+  const me = { base: py + T, draw() {
+    const fr = p.t < 1 ? (p.t < 0.55 ? 1 + (p.steps & 1) : 0) : 0, X = Math.round(px) - cam.x, Y = Math.round(py) - cam.y - 3;
+    R(g, X + 3, Y + 15, 12, 2, 'rgba(66,28,52,.34)'); const tail = () => { const s = p.dir === 'right' ? -1 : 1, ox = p.dir === 'right' ? X + 4 : X + 11; for (let i = 0; i < 7; i++) { const w = calm ? 0 : Math.round(Math.sin(now / 170 + i * 0.9) * (0.4 + i * 0.22)); R(g, ox + s * i, Y + 7 + w, 1, 3, i > 4 ? C.r : C.R); } };
+    if (p.dir !== 'up') tail(); g.drawImage(hero[p.dir][fr], X, Y + (fr ? -1 : 0)); if (p.dir === 'up') tail();
+  } };
+  [...things.map(t => ({ base: t.base, draw() { const a = t.a[0] ? t.a[calm ? 0 : (now / 240 | 0) & 1] : t.a; g.drawImage(a, Math.round(t.px) - cam.x, t.py - cam.y); if (t.id === 'signals' && (calm || (now / 700 | 0) & 1)) { const X = Math.round(t.px) + 48 - cam.x, Y = t.py + 7 - cam.y; R(g, X - 4, Y, 9, 1, '#ffb9a0'); R(g, X, Y - 4, 1, 9, '#ffb9a0'); } } })), me].sort((a, b) => a.base - b.base).forEach(e => e.draw());
+};
+const tick = now => {
+  if (!on) return; const dt = Math.min(50, now - last); last = now;
+  if (p.t < 1) p.t = Math.min(1, p.t + dt / 165);
+  if (p.t >= 1 && !talk) { const h = [...held].pop(); if (h) { p.path = []; step(h); } else if (p.path.length) step(p.path.shift(), p.goal || {}); }
+  draw(now); requestAnimationFrame(tick);
+};
+const keys = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', a: 'left', d: 'right', w: 'up', s: 'down' };
+const mine = e => scrollY < innerHeight * 0.35 && !e.ctrlKey && !e.metaKey && !e.altKey;
+addEventListener('keydown', e => {
+  if (!mine(e)) return; const d = keys[e.key], inTalk = $('talk').contains(document.activeElement), body = document.activeElement === document.body || document.activeElement === cv;
+  if (talk) {
+    if (e.key === 'Escape') { close(); return; }
+    if (d && (body || inTalk)) { e.preventDefault(); if (e.repeat) return; const b = [...$('act').children], i = b.indexOf(document.activeElement); b[(i + (d === 'left' || d === 'up' ? -1 : 1) + b.length) % b.length].focus({ preventScroll: true }); return; }
+    if ((e.key === 'Enter' || e.key === ' ') && body) { e.preventDefault(); if (!e.repeat) next(); } return;
+  }
+  if (!body) return;
+  if (d) { e.preventDefault(); if (!e.repeat) { held.delete(d); held.add(d); } }
+  else if (e.key === 'Enter' || e.key === ' ') { const s = solid[(p.x + dirs[p.dir][0]) + ',' + (p.y + dirs[p.dir][1])]; if (s) { e.preventDefault(); open(s.id); } }
+});
+addEventListener('keyup', e => held.delete(keys[e.key])); addEventListener('blur', () => held.clear());
+cv.addEventListener('click', e => {
+  if (talk) { if (!talk.full) return next(); close(); if (talk) return; }
+  const b = cv.getBoundingClientRect(), x = (e.clientX - b.left) / S + cam.x, y = (e.clientY - b.top) / S + cam.y;
+  const t = things.filter(t => x >= t.px && x <= t.px + t.w && y >= t.py && y <= t.base).sort((a, b) => b.base - a.base)[0];
+  if (t) return walk(0, 0, t);
+  let best = null; for (let ty = 0; ty < H; ty++) for (let tx = 0; tx < W; tx++) if (free(tx, ty)) { const q = Math.hypot(tx * T + 8 - x, ty * T + 8 - y); if (!best || q < best[0]) best = [q, tx, ty]; }
+  if (best[1] !== p.x || best[2] !== p.y) walk(best[1], best[2]);
+});
+
+/* ---- the small pictures further down ---- */
+const scene = { obs: art.obs, green: art.green, gate: art.gate };
+document.querySelectorAll('[data-art]').forEach((c, n) => {
+  const q = c.getContext('2d'), a = c.dataset.art; q.imageSmoothingEnabled = false;
+  if (scene[a]) {
+    const w = c.width, h = c.height, m = scene[a]; q.drawImage(haze, -n * 40, -20); for (let i = 0; i < 70; i++) R(q, rnd(i, n) * w, rnd(n, i) * 150, 1, 1, i % 4 ? '#6f9ba3' : '#fbf6ea');
+    if (a === 'obs') q.drawImage(planet, 8, 4); else if (a === 'green') ball(q, 88, 38, 13, 13, '#e7b579', '#a3614d', '#fbdca6'); else { ball(q, 26, 34, 8, 8, '#a6dfd2', '#4f9a9c', '#e6fbf3'); ball(q, 84, 56, 4, 4, '#d99a5e', '#8d5149', '#fbdca6'); }
+    for (let x = 0; x < w; x++) { const top = h - 26 + Math.round(Math.sin(x / 19 + n) * 3); R(q, x, top, 1, 40, '#e7b579'); R(q, x, top, 1, 2, '#fbdca6'); for (let y = top + 6; y < h; y += 7) if (rnd(x >> 3, y) > 0.4) R(q, x, y + Math.round(2 * Math.sin(x / 8)), 1, 1, '#cf935b'); }
+    q.drawImage(m, Math.round((w - m.width) / 2) - 6, h - 14 - m.height); q.drawImage(hero[n & 1 ? 'left' : 'up'][0], w - 22, h - 22);
+  } else if (a === 'me') { R(q, 0, 0, 40, 40, '#0f2a3a'); for (let i = 0; i < 16; i++) R(q, rnd(i, 8) * 40, rnd(8, i) * 26, 1, 1, i & 1 ? '#6f9ba3' : '#fbf6ea'); R(q, 0, 30, 40, 10, '#e7b579'); R(q, 0, 30, 40, 1, '#fbdca6'); q.drawImage(hero.down[0], 4, 3, 32, 32); }
+  else if (a === 'm1') { ball(q, 8, 8, 2, 2, C.R, C.r, '#ffb9a0'); for (let t = 0; t < 6.28; t += 0.05) { R(q, 8 + Math.cos(t) * 7, 8 + Math.sin(t) * 3, 1, 1, '#1f5f6e'); R(q, 8 + Math.cos(t) * 3, 8 + Math.sin(t) * 7, 1, 1, '#1f5f6e'); } }
+  else if (a === 'm2') { R(q, 4, 3, 8, 6, K); R(q, 5, 4, 6, 5, '#fffaf0'); R(q, 1, 9, 14, 3, K); R(q, 2, 10, 12, 1, '#fffaf0'); R(q, 5, 7, 6, 2, C.R); }
+  else { R(q, 3, 2, 10, 8, K); R(q, 4, 10, 8, 2, K); R(q, 6, 12, 4, 2, K); R(q, 4, 3, 8, 7, '#4f9a9c'); R(q, 5, 10, 6, 1, '#4f9a9c'); R(q, 7, 11, 2, 2, '#4f9a9c'); R(q, 4, 3, 3, 7, '#a6e3d4'); }
+});
+const dusk = () => {
+  const c = $('dusk'), w = c.width = Math.ceil(innerWidth / 3), q = c.getContext('2d'), sm = innerWidth < 760, h = c.height = sm ? 150 : 110; q.imageSmoothingEnabled = false; R(q, 0, 0, w, h, '#0f2a3a'); q.drawImage(haze, 0, 0);
+  for (let i = 0; i < w / 5; i++) R(q, rnd(i, 21) * w, sm ? 66 + rnd(21, i) * 50 : rnd(21, i) * 90, 1, 1, i % 4 ? '#6f9ba3' : '#fbf6ea'); q.drawImage(planet, Math.round(w * 0.74 - 60), sm ? 64 : 22, sm ? 96 : 126, sm ? 60 : 78);
+  for (let x = 0; x < w; x++) { const a = h - 24 + Math.round(Math.sin(x / 41) * 6), b = h - 13 + Math.round(Math.sin(x / 63 + 2) * 5); R(q, x, a, 1, 40, '#a3614d'); R(q, x, a, 1, 1, '#d99a5e'); R(q, x, b, 1, 30, '#e7b579'); R(q, x, b, 1, 2, '#fbdca6'); }
+  const X = Math.round(w * 0.36); q.drawImage(hero.right[0], X, h - 28 + Math.round(Math.sin((X + 8) / 63 + 2) * 5)); for (let i = 1; i < 12; i++) R(q, X - i * 7, h - 9 + Math.round(Math.sin((X - i * 7) / 63 + 2) * 5) + (i & 1), 3, 1, '#b8784a');
+};
+size(); dusk(); let rs = 0; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => { size(); dusk(); }, 120); });
+const seenWorld = new IntersectionObserver(e => { const v = e[0].isIntersecting; if (v && !on) { on = true; last = performance.now(); requestAnimationFrame(tick); } on = v; }); seenWorld.observe($('world'));
+showPlace(); open('hello'); requestAnimationFrame(t => { last = t; tick(t); });
+}
+</script>
 </body>
 </html>
