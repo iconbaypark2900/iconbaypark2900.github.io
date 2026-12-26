@@ -80,9 +80,11 @@
   .limit { border-top: 3px dotted var(--soft); padding-top: 0.8rem; }
   .go { display: inline-block; font-weight: 600; color: var(--red); padding: 0.5rem 0; }
   .go:hover { color: var(--ink); }
-  .btn { display: inline-flex; align-items: center; gap: 0.9rem; min-height: 44px; margin-top: 1.4rem; padding: 0.55rem 1.3rem 0.55rem 1rem; border: 3px solid var(--ink); background: var(--red); color: #fff; font-weight: 600; text-decoration: none; box-shadow: 4px 4px 0 var(--ink); }
+  .btn { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 44px; margin-top: 1rem; padding: 0.5rem 0.6rem; line-height: 1.3; border: 3px solid var(--ink); background: var(--red); color: #fff; font-weight: 600; text-decoration: none; box-shadow: 4px 4px 0 var(--ink); }
   .btn:hover { background: var(--ink); }
-  .btn canvas { width: 40px; flex: none; background: none; }
+  .card .btn canvas { width: 32px; flex: none; background: none; }
+  .pic { display: grid; justify-items: start; }
+  .pic .btn { width: calc(100% - 4px); font-size: 0.95rem; }
   .btn small { display: block; font-weight: 400; font-size: 0.85rem; }
 
   .sig { list-style: none; margin: 0; padding: 0; }
@@ -113,6 +115,7 @@
     article, .card, .duo { grid-template-columns: minmax(0, 1fr); }
     .shot { margin: 6px 6px 0; }
     .card canvas.me { width: 132px; }
+    .pic .btn { width: auto; padding-right: 1.1rem; }
     .marks { grid-template-columns: minmax(0, 1fr); }
     .sig li { grid-template-columns: minmax(0, 1fr); }
     .bar nav { gap: 0 1.1rem; }
@@ -151,7 +154,10 @@
 
   <section id="card" aria-labelledby="h-card">
     <div class="box pad card">
-      <canvas class="me" data-art="me" width="40" height="40" aria-hidden="true"></canvas>
+      <div class="pic">
+        <canvas class="me" data-art="me" width="40" height="40" aria-hidden="true"></canvas>
+        <a class="btn" href="resume.pdf"><canvas data-art="rocket" width="16" height="16" aria-hidden="true"></canvas><span>My flight record<small>Resume, PDF</small></span></a>
+      </div>
       <div>
         <h2 id="h-card">Travel card</h2>
         <p>I'm a Qiskit Advocate and a white hat hacker, registered on HackerOne and Gray Swan Arena. My work covers quantum computing, biomedical evidence and AI architecture.</p>
@@ -162,7 +168,6 @@
           <li><canvas data-art="m3" width="16" height="16" aria-hidden="true"></canvas><div><b>arXiv</b><span>Registered, cs.AI</span></div></li>
           <li><canvas data-art="m4" width="16" height="16" aria-hidden="true"></canvas><div><b>ORCID</b><span><a href="https://orcid.org/0009-0008-2402-9592">0009-0008-2402-9592</a></span></div></li>
         </ul>
-        <a class="btn" href="resume.pdf"><canvas data-art="rocket" width="16" height="16" aria-hidden="true"></canvas><span>My flight record<small>Resume, PDF</small></span></a>
       </div>
     </div>
   </section>
@@ -219,6 +224,19 @@
     </article>
   </section>
 
+  <section id="more" aria-labelledby="h-more">
+    <h2 id="h-more">More systems</h2>
+    <p class="lead">Smaller stops on the route. Each one says what it cannot do yet.</p>
+    <div class="box pad">
+      <ul class="sig">
+        <li><b>Satellite Tracker</b><span>Live satellites on a 3D globe. During a pass, the predicted position of the space station is typically 0.015° from JPL Horizons.</span><a class="go" href="https://github.com/iconbaypark2900/satellite-tracker">Open the repository</a></li>
+        <li><b>Financial Alpha &amp; Risk Lab</b><span>A backtest engine built to doubt its own results: every trial is counted, and the final test data stays locked.</span><a class="go" href="https://github.com/iconbaypark2900/financial_alpha_risk_research_lab">Open the repository</a></li>
+        <li><b>SourceLab AI</b><span>Lessons generated from approved sources. Its claim check only compares words so far, and the README says how often it is fooled.</span><a class="go" href="https://github.com/iconbaypark2900/sourcelab_ai_production_scaffold">Open the repository</a></li>
+        <li><b>Quantum Hybrid Optimization</b><span>A quantum solver beside exact and heuristic classical ones, on the same problem. The exact one still wins.</span><a class="go" href="https://github.com/iconbaypark2900/quantum_hybrid_research_optimization_lab">Open the repository</a></li>
+      </ul>
+    </div>
+  </section>
+
   <section id="signals" aria-labelledby="h-sig">
     <h2 id="h-sig">Live signals</h2>
     <p class="lead">Sites I built that you can open and use.</p>
@@ -260,7 +278,7 @@
 <footer>
   <canvas id="dusk" height="110" aria-hidden="true"></canvas>
   <div class="end"><div class="in">
-    <p>Further public systems, covering orbital tracking, quantitative finance and grounded generation, are on <a href="https://github.com/iconbaypark2900">GitHub</a>.</p>
+    <p>All of my public code is on <a href="https://github.com/iconbaypark2900">GitHub</a>.</p>
     <nav aria-label="Profiles, repeated">
       <a href="#top">Back to the map</a>
       <a href="https://github.com/iconbaypark2900" rel="me">GitHub</a>
