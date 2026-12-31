@@ -38,7 +38,14 @@
   .bar nav a { padding: 0.6rem 0; }
   h1 { font: 400 16px/1.7 var(--px); margin: 0.7rem 0 0; text-wrap: balance; }
   @media (min-width: 761px) { h1 { font-size: 24px; } }
-  .place { position: absolute; z-index: 2; left: max(1.1rem, 4vw); top: 1rem; padding: 0.35rem 0.7rem; background: var(--space); border: 2px solid var(--mint); color: var(--mint); font-size: 0.95rem; }
+  .place { position: absolute; z-index: 2; left: max(1.1rem, 4vw); top: 1rem; max-width: calc(100% - max(2.2rem, 8vw) - 7rem); padding: 0.35rem 0.7rem; background: var(--space); border: 2px solid var(--mint); color: var(--mint); font-size: 0.95rem; }
+  .snd { position: absolute; z-index: 2; right: max(1.1rem, 4vw); top: 1rem; padding: 0.35rem 0.7rem; background: var(--space); border: 2px solid var(--mint); color: var(--mint); font: inherit; font-size: 0.95rem; cursor: pointer; white-space: nowrap; }
+  .snd::after { content: ""; position: absolute; inset: -9px; }
+  .snd.on { background: var(--mint); color: var(--space); }
+  .hud { position: absolute; z-index: 2; left: max(1.1rem, 4vw); top: 4rem; margin: 0; padding: 0.4rem 0.7rem; display: grid; grid-template-columns: auto auto; gap: 0 1rem; background: var(--space); border: 2px solid var(--teal); color: #fbf6ea; font: 0.85rem/1.55 ui-monospace, Menlo, Consolas, monospace; }
+  .hud dt { color: var(--mint); }
+  .hud dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+  .hud[hidden], .snd[hidden] { display: none; }
 
   .box { background: var(--box); color: var(--ink); margin: 6px; box-shadow: 0 -6px 0 var(--ink), 0 6px 0 var(--ink), -6px 0 0 var(--ink), 6px 0 0 var(--ink), inset 0 0 0 4px var(--box), inset 0 0 0 6px var(--teal); }
   .talk { position: absolute; z-index: 3; left: 50%; bottom: 18px; width: min(700px, 100% - 28px); transform: translateX(-50%); }
@@ -143,8 +150,10 @@
 </header>
 
 <div class="world" id="world">
-  <canvas id="game" role="img" aria-label="A lone traveller in a red cloak on a small desert island in space. Four more islands hold an observatory, a greenhouse, a checkpoint and a signal tower. To the right, a bridge of light stops in front of a ringed planet, the Planet of Hope. Everything on the map is also written out below."></canvas>
+  <canvas id="game" role="img" aria-label="A lone traveller in a red cloak on a small desert island in space, beside a tall white ship that stands on its landing legs. Four more islands hold an observatory, a greenhouse, a checkpoint and a signal tower. To the right, a bridge of light stops at a landing pad in front of a ringed planet, the Planet of Hope. When the other six stops are found, the ship can be called to the pad and flown into orbit around the planet. Everything on the map is also written out below."></canvas>
   <div class="place" id="place">Landing site</div>
+  <button class="snd" id="snd" type="button">&#9834; Music off</button>
+  <dl class="hud" id="hud" hidden aria-hidden="true"></dl>
   <div class="talk" id="talk" hidden><div class="box">
     <p id="say" aria-hidden="true"></p>
     <div class="act" id="act"></div>
@@ -314,19 +323,36 @@ const hero = { down: set(front, legs), up: set(back, legs), left: set(side, side
 const shade = (g, x, y, w) => { for (let i = 0; i < 5; i++) R(g, x + i * 2, y + i - 2, w - i * 2 + 6, 1, 'rgba(66,28,52,.34)'); };
 const wall = (g, x, y, w, h) => { R(g, x - 1, y - 1, w + 2, h + 2, K); R(g, x, y, w, h, '#f1e2c6'); R(g, x + w * 0.68, y, w * 0.32 + 1, h, '#cba98f'); R(g, x, y, w, 2, '#fffaf0'); for (let j = 6; j < h; j += 6) for (let i = (j / 6 & 1) * 5; i < w - 4; i += 10) R(g, x + i, y + j, 5, 1, '#d9c0a0'); };
 const lit = (g, x, y, w, h) => { R(g, x - 1, y - 1, w + 2, h + 2, K); R(g, x, y, w, h, '#ffe08a'); R(g, x, y, w, 1, '#fff6cf'); R(g, x + w / 2, y, 1, h, '#b7793f'); };
+/* ---- the ship. legs: out to stand on, folded to fly. sh: with its shadow on the ground ---- */
+const mkShip = (legs, sh) => mk(52, 84, g => {
+  const D = '#3d425a', hull = y => y < 22 ? Math.round(7 * Math.sqrt(1 - ((22 - y) / 19.5) ** 2)) : y > 67 ? 8 : 7;
+  if (sh) shade(g, 6, 81, 34);
+  if (legs) {
+    for (let i = 0; i < 19; i++) { const d = Math.round(i * 0.55); R(g, 17 - d, 62 + i, 3, 1, K); R(g, 32 + d, 62 + i, 3, 1, K); }
+    for (let i = 1; i < 18; i++) { const d = Math.round(i * 0.55); R(g, 18 - d, 62 + i, 1, 1, C.w); R(g, 33 + d, 62 + i, 1, 1, C.g); }
+    for (let i = 0; i < 7; i++) { R(g, 17 - i, 70 + i * 0.8, 2, 1, K); R(g, 33 + i, 70 + i * 0.8, 2, 1, K); }
+    R(g, 4, 80, 9, 3, K); R(g, 5, 81, 7, 1, C.G); R(g, 39, 80, 9, 3, K); R(g, 40, 81, 7, 1, C.g);
+  }
+  for (const c of [21, 26, 31]) { R(g, c - 2, 72, 5, 2, K); R(g, c - 3, 74, 7, 2, K); R(g, c - 1, 72, 3, 2, C.g); R(g, c - 2, 74, 5, 1, C.g); R(g, c - 1, 72, 1, 2, C.G); R(g, c - 2, 74, 2, 1, C.G); }
+  R(g, 25, 2, 2, 1, K);
+  for (let y = 3; y < 72; y++) {
+    const h = hull(y), cap = y < 9, dark = (y > 37 && y < 42) || y > 67, band = y === 46 || y === 47, a = cap || band ? C.R : dark ? C.g : C.W, b = cap || band ? C.r : dark ? D : C.w;
+    R(g, 26 - h - 1, y, h * 2 + 2, 1, K); R(g, 26 - h, y, h * 2, 1, a); R(g, 26 + h * 0.3, y, h * 0.7 + 0.9, 1, b); if (y & 1) R(g, 26 + h * 0.3 - 1, y, 1, 1, b);
+    if (!dark && !cap && y > 42 && y % 4 === 1) R(g, 26 + h * 0.3 + 1, y, h * 0.7 - 1, 1, C.G);
+    if (y > 59 && y < 68) for (let x = 26 - h; x < 26 + h; x++) if (rnd(x, y) < (y - 59) / 11) R(g, x, y, 1, 1, x > 27 ? C.G : C.w);
+    if (y === 9 || y === 23 || y === 37 || y === 42 || y === 67) R(g, 26 - h, y, h * 2, 1, y === 23 ? C.w : K);
+  }
+  R(g, 21, 13, 10, 6, K); R(g, 22, 14, 8, 4, C.V); R(g, 22, 14, 4, 1, C.v); R(g, 22, 15, 2, 1, C.v); R(g, 28, 16, 2, 2, '#1f4a5c');
+  R(g, 17, 26, 2, 3, K); R(g, 33, 26, 2, 3, K); R(g, 23, 44, 1, 22, C.w);
+  for (const [x, c] of [[11, C.G], [34, C.g]]) { R(g, x, 30, 7, 6, K); R(g, x + 1, 31, 5, 4, c); R(g, x + 3, 31, 1, 4, K); R(g, x + 1, 33, 5, 1, K); }
+  if (legs) { R(g, 24, 65, 4, 16, K); R(g, 25, 66, 2, 15, C.W); R(g, 26, 66, 1, 15, C.w); R(g, 21, 80, 10, 4, K); R(g, 22, 81, 8, 2, C.W); R(g, 27, 81, 3, 2, C.w); }
+  else { R(g, 16, 52, 3, 17, K); R(g, 17, 53, 1, 15, C.w); R(g, 33, 52, 3, 17, K); R(g, 34, 53, 1, 15, C.g); R(g, 24, 54, 4, 15, K); R(g, 25, 55, 2, 13, C.W); R(g, 26, 55, 1, 13, C.w); }
+});
+/* The same ship without its shadow, for when it is off the ground, and a very small one for the long view. */
+const shipOut = mkShip(1, 0), shipIn = mkShip(0, 0), rig = mk(52, 132, () => {}), rg = rig.getContext('2d'), rig2 = mk(26, 7, () => {}), rg2 = rig2.getContext('2d');
+const mini = mk(13, 7, g => { R(g, 1, 1, 10, 5, K); R(g, 11, 2, 1, 3, K); R(g, 12, 3, 1, 1, K); R(g, 2, 2, 2, 3, C.g); R(g, 4, 2, 6, 3, C.W); R(g, 4, 4, 6, 1, C.w); R(g, 10, 2, 1, 3, C.R); R(g, 11, 3, 1, 1, C.R); R(g, 7, 2, 2, 1, C.V); });
 const art = {
-  ship: mk(52, 68, g => {
-    shade(g, 8, 63, 34);
-    for (let i = 0; i < 18; i++) { const w = 2 + i * 0.62; R(g, 17 - w - 1, 42 + i, w + 2, 1, K); R(g, 17 - w, 42 + i, w, 1, C.R); R(g, 35, 42 + i, w + 2, 1, K); R(g, 35, 42 + i, w + 1, 1, C.r); }
-    R(g, 5, 60, 13, 1, K); R(g, 35, 60, 13, 1, K);
-    for (let y = 2; y < 58; y++) {
-      const t = (y - 2) / 56, h = Math.round(t < 0.5 ? 11 * Math.sqrt(1 - (1 - t / 0.5) ** 2) : 11 - 4 * ((t - 0.5) / 0.5) ** 2);
-      R(g, 26 - h - 1, y, h * 2 + 2, 1, K); const nose = y < 17, band = y > 45 && y < 49;
-      R(g, 26 - h, y, h * 2, 1, nose || band ? C.R : C.W); R(g, 26 + h * 0.35, y, h * 0.65 + 0.9, 1, nose || band ? C.r : C.w);
-      if (y & 1) R(g, 26 + h * 0.35 - 1, y, 1, 1, nose || band ? C.r : C.w); if (y === 17) R(g, 26 - h, y, h * 2, 1, K);
-    }
-    ball(g, 26, 29, 5, 5, C.V, '#1f4a5c', C.v); R(g, 20, 58, 12, 4, K); R(g, 21, 58, 10, 3, C.g); R(g, 21, 58, 4, 3, C.G);
-  }),
+  ship: mkShip(1, 1),
   obs: mk(72, 76, g => {
     shade(g, 6, 72, 60); wall(g, 7, 46, 56, 26);
     ball(g, 35, 45, 25, 27, '#4f9a9c', '#2f6b7a', '#a6dfd2', true); R(g, 8, 44, 54, 4, K); R(g, 9, 45, 52, 2, '#7fb9ad');
@@ -374,7 +400,7 @@ const art = {
 };
 const fire = [0, 1].map(f => mk(16, 18, g => { shade(g, 3, 16, 9); R(g, 2, 13, 12, 4, K); R(g, 3, 14, 10, 1, '#b7793f'); R(g, 3, 15, 10, 1, '#5b3b46'); const s = f ? 1 : 0; R(g, 5, 7 - s, 6, 7 + s, C.R); R(g, 6 + s, 4, 3, 4, C.R); R(g, 6, 9, 4, 5, '#ff9f45'); R(g, 7, 11 - s, 2, 3, '#fff6cf'); }));
 
-/* ---- the map: five islands, the light bridges between them, and one that is not finished ---- */
+/* ---- the map: five islands, the light bridges between them, and one that stops at a landing pad ---- */
 const isles = [
   { n: 'Landing site', x: 26, y: 15, a: 7.5, b: 4.6 }, { n: 'Quantum observatory', x: 8, y: 6, a: 5.6, b: 4 }, { n: 'Evidence greenhouse', x: 44, y: 6, a: 5.8, b: 4 },
   { n: 'Signal tower', x: 8, y: 24, a: 5.6, b: 4 }, { n: 'The checkpoint', x: 44, y: 24, a: 5.6, b: 4 }];
@@ -383,14 +409,17 @@ const bridge = [];
 for (const [x0, x1, y0, y1, vx, r] of [[14, 22, 8, 11, 22, 7], [30, 38, 8, 11, 30, 7], [14, 22, 19, 22, 22, 23], [30, 38, 19, 22, 30, 23]]) { for (let x = x0; x <= x1; x++) bridge.push([x, r]); for (let y = y0; y <= y1; y++) bridge.push([vx, y]); }
 for (let x = 33; x <= 40; x++) bridge.push([x, 15]);
 bridge.forEach(([x, y]) => { if (!grid[y][x]) grid[y][x] = 2; });
-const way = { n: 'On the way' }, onWay = (x, y) => x > 33 && y > 13 && y < 17;
+for (let y = 13; y < 15; y++) for (let x = 36; x < 40; x++) grid[y][x] = 3;
+const way = { n: 'On the way' }, onWay = (x, y) => x > 33 && y > 12 && y < 17;
 /* id, art, first tile, last tile, bottom row, rows deep */
 const things = [
-  { id: 'ship', a: art.ship, x0: 23, x1: 24, y: 13, d: 1 }, { id: 'quantum', a: art.obs, x0: 6, x1: 9, y: 5, d: 2 }, { id: 'biomedical', a: art.green, x0: 42, x1: 46, y: 5, d: 2 },
+  { id: 'ship', a: art.ship, x0: 23, x1: 24, y: 13, d: 1, slim: 9 }, { id: 'quantum', a: art.obs, x0: 6, x1: 9, y: 5, d: 2 }, { id: 'biomedical', a: art.green, x0: 42, x1: 46, y: 5, d: 2 },
   { id: 'governance', a: art.gate, x0: 42, x1: 45, y: 23, d: 2 }, { id: 'signals', a: art.dish, x0: 6, x1: 8, y: 23, d: 2 }, { id: 'rules', a: art.tent, x0: 29, x1: 30, y: 16, d: 1 },
   { id: 'rules', a: fire, x0: 28, x1: 28, y: 17, d: 1 }, { id: 'sign', a: art.sign, x0: 27, x1: 27, y: 13, d: 1 }, { id: 'hope', a: art.beacon, x0: 40, x1: 40, y: 15, d: 1 }];
 const solid = {};
-things.forEach(t => { const w = (t.a[0] || t.a).width, h = (t.a[0] || t.a).height; t.px = (t.x0 + t.x1 + 1) * T / 2 - w / 2; t.base = (t.y + 1) * T; t.py = t.base - h + 1; t.w = w; t.h = h; for (let x = t.x0; x <= t.x1; x++) for (let y = t.y; y > t.y - t.d; y--) solid[x + ',' + y] = t; });
+const lift = t => { for (const k in solid) if (solid[k] === t) delete solid[k]; };
+const sit = (t, x0, x1, y) => { lift(t); const w = (t.a[0] || t.a).width, h = (t.a[0] || t.a).height; Object.assign(t, { x0, x1, y, w, h, px: (x0 + x1 + 1) * T / 2 - w / 2, base: (y + 1) * T }); t.py = t.base - h + 1; for (let x = x0; x <= x1; x++) for (let j = y; j > y - t.d; j--) solid[x + ',' + j] = t; };
+things.forEach(t => sit(t, t.x0, t.x1, t.y));
 const free = (x, y) => x >= 0 && y >= 0 && x < W && y < H && grid[y][x] && !solid[x + ',' + y];
 
 const ground = mk(W * T, H * T, g => {
@@ -424,6 +453,11 @@ const ground = mk(W * T, H * T, g => {
   }
   bridge.forEach(([x, y]) => { if (at(x * T + 8, y * T + 8)) return; const X = x * T + 1, Y = y * T + 2; R(g, X + 1, Y, 12, 11, K); R(g, X, Y + 1, 14, 9, K); R(g, X + 1, Y + 1, 12, 7, '#a6e3d4'); R(g, X + 1, Y + 1, 12, 2, '#e6fbf3'); R(g, X + 1, Y + 8, 12, 2, '#4f9a9c'); R(g, X + 3, Y + 13, 8, 1, '#2f6b7a'); });
   for (let k = 0; k < 4; k++) for (let j = 0; j < 9; j++) for (let i = 0; i < 12; i++) if (rnd(i + k * 31, j + 5) < 0.72 - k * 0.19) R(g, (41 + k) * T + 2 + i, 15 * T + 3 + j, 1, 1, j < 2 ? '#e6fbf3' : '#a6e3d4');
+  { const X = 36 * T + 1, Y = 13 * T + 4, w = 4 * T - 2, h = 2 * T - 6, mx = X + w / 2, my = Y + h / 2;   /* the landing pad */
+    R(g, X + 1, Y - 1, w - 2, h + 6, K); R(g, X, Y, w, h + 4, K); R(g, X + 1, Y, w - 2, h, '#a6e3d4'); R(g, X + 1, Y, w - 2, 2, '#e6fbf3'); R(g, X + 1, Y + h, w - 2, 3, '#4f9a9c');
+    for (let a = 0; a < 6.283; a += 0.02) R(g, mx + Math.cos(a) * 23, my + Math.sin(a) * 9, 1, 1, '#2f6b7a');
+    R(g, mx - 6, my - 4, 2, 9, '#2f6b7a'); R(g, mx + 4, my - 4, 2, 9, '#2f6b7a'); R(g, mx - 6, my - 1, 12, 2, '#2f6b7a');
+    for (const [a, b] of [[3, 3], [w - 5, 3], [3, h - 4], [w - 5, h - 4]]) R(g, X + a, Y + b, 2, 2, C.Y); }
 });
 
 /* ---- the sky ---- */
@@ -447,25 +481,35 @@ const lines = {
   governance: { p: ['The checkpoint. It reads what is inside every request before it goes through.', 'No matching rule means no.'], l: [['Read more', '#governance'], ['Repository', 'https://github.com/iconbaypark2900/secure_ai_data_governance_control_plane']] },
   signals: { p: ['The signal tower. A few of my sites still answer from out here.'], l: [['Hetionet Lite', 'https://huggingface.co/spaces/iconbaypark2900/Hetionet-Lite'], ['All signals', '#signals']] },
   rules: { p: ['My camp. Five rules for a long trip. The last one is that failures stay on the record.'], l: [['The five rules', '#rules']] },
-  hope: { p: ['Out there is the Planet of Hope. It is the last stop on my map.', "I'm not there yet, but I'm on my way. Thanks for walking with me."], l: [['Travel card', '#card']] },
+  hope: { p: ['Out there is the Planet of Hope. It is the last stop on my map.', 'The bridge stops here, so the ship has to fly the rest.'], b: [['Call the ship', () => hop()]] },
+  pad: { p: ['Out there is the Planet of Hope. It is the last stop on my map.', 'The ship is on the pad. Get in when you are ready.'], b: [['Board the ship', () => board()]] },
+  board: { p: ['Down on its own legs, engines off.', 'Get in, and we fly to the Planet of Hope.'], b: [['Board the ship', () => board()]] },
+  hop: { p: ['Calling the ship. It flies itself over and lands on its legs.'], f: 1 },
+  up: { p: ['Three, two, one. Liftoff.'], f: 1 },
+  burn1: { p: ['The islands circle the planet, and so do we. First burn, against our own motion, to slow down.'], f: 1 },
+  coast: { p: ['Engine off. Slower means lower, so now we fall towards the planet and pick up speed.'], f: 1 },
+  burn2: { p: ['Second burn, against our motion again, so the planet keeps us.'], f: 1 },
+  orbit: { p: ['In orbit around the Planet of Hope. This is as far as my map goes.', "I'm not there yet, but I'm on my way. Thanks for flying with me."], l: [['Travel card', '#card']], b: [['Back to the islands', () => home()]], f: 2 },
   early: { p: ['Out there is the Planet of Hope. It comes last, so look around the other stops first.'] },
   all: { p: ['Six stops found, one to go. Take the bridge of light to the right of my ship.'] }
 };
 const seen = new Set(), goals = ['ship', 'quantum', 'biomedical', 'governance', 'signals', 'rules', 'hope'];
 let talk = null, timer = 0;
-const showPlace = () => { $('place').textContent = p.isle + ' · ' + seen.size + ' of ' + goals.length + ' found'; };
+const showPlace = () => { const a = $('place'); a.textContent = (fly ? fly.name : p.isle) + ' · ' + seen.size + ' of ' + goals.length + ' found'; $('hud').style.top = a.offsetTop + a.offsetHeight + 6 + 'px'; };
 const act = (label, fn, href) => { const b = document.createElement(href ? 'a' : 'button'); b.textContent = label; if (href) b.href = href; else b.type = 'button'; b.onclick = fn; $('act').append(b); return b; };
 const page = () => {
   const d = lines[talk.id], s = d.p[talk.i], last = talk.i === d.p.length - 1; clearInterval(timer); $('act').replaceChildren(); $('live').textContent = s;
   const done = () => { clearInterval(timer); timer = 0; talk.full = true; $('say').textContent = s; };
   talk.full = false; talk.done = done; let n = 0; $('say').textContent = '';
   if (calm) done(); else timer = setInterval(() => { n++; $('say').textContent = s.slice(0, n); if (n >= s.length) done(); }, 24);
-  if (last) (d.l || []).forEach(([t, h]) => act(t, () => { if (h[0] === '#') close(); }, h));
-  act(last ? 'Walk on' : 'Next', next);
+  if (last) { (d.l || []).forEach(([t, h]) => act(t, () => { if (h[0] === '#') close(); }, h)); (d.b || []).forEach(([t, f]) => act(t, f)); }
+  if (d.f === 1) act('Skip', skip); else if (!last || !d.f) act(last ? 'Walk on' : 'Next', next);
 };
-const open = id => { if (id === 'hope' && seen.size < goals.length - 1) id = 'early'; held.clear(); p.path = []; talk = { id, i: 0 }; $('talk').hidden = false; if (goals.includes(id)) { seen.add(id); showPlace(); } page(); };
-const close = () => { clearInterval(timer); const id = talk && talk.id; talk = null; $('talk').hidden = true; if (seen.size === goals.length - 1 && !seen.done && id !== 'all') { seen.done = 1; open('all'); } };
-const next = () => { if (!talk) return; if (!talk.full) return talk.done(); if (talk.i < lines[talk.id].p.length - 1) { talk.i++; page(); } else close(); };
+/* The seventh stop only counts once the ship has made orbit. f marks what is said during a flight. */
+const open = id => { if (id === 'hope') id = seen.size < goals.length - 1 ? 'early' : ship.at ? 'pad' : 'hope'; if (id === 'ship' && ship.at) id = 'board'; held.clear(); p.path = []; talk = { id, i: 0 }; $('talk').hidden = false; if (goals.includes(id) && id !== 'hope') { seen.add(id); showPlace(); } page(); };
+const shut = () => { clearInterval(timer); talk = null; $('talk').hidden = true; };
+const close = () => { const id = talk && talk.id; if (fly) { if (fly.end) home(); return; } shut(); if (seen.size === goals.length - 1 && !seen.done && id !== 'all') { seen.done = 1; open('all'); } };
+const next = () => { if (!talk) return; if (!talk.full) return talk.done(); if (talk.i < lines[talk.id].p.length - 1) { talk.i++; page(); } else if (!lines[talk.id].f) close(); };
 
 /* ---- walking ---- */
 const dirs = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
@@ -477,7 +521,7 @@ const step = (dir, want) => {
     if (grid[p.y][p.x] === 1) prints.push({ x: p.x * T + 8, y: p.y * T + 12, v: dx === 0, t: performance.now() }); if (prints.length > 60) prints.shift();
     p.fx = p.x; p.fy = p.y; p.x = x; p.y = y; p.t = 0; p.steps++;
     const i = isles.find(i => ((x - i.x) / i.a) ** 2 + ((y - i.y) / i.b) ** 2 < 1) || (onWay(x, y) && way); if (i && i.n !== p.isle) { p.isle = i.n; showPlace(); }
-  } else { const s = solid[x + ',' + y]; if (s && (!want || want === s)) open(s.id); }
+  } else { const s = solid[x + ',' + y]; if (s && (!want || want === s)) s === ship && p.board ? launch() : open(s.id); }
 };
 const walk = (tx, ty, thing) => {
   const from = { [p.x + ',' + p.y]: null }, q = [[p.x, p.y]];
@@ -491,33 +535,143 @@ const walk = (tx, ty, thing) => {
   }
 };
 
+/* ---- flying. One clock runs all of it, and it stands still while the map is off screen ----
+   On the map a pixel is a quarter of a metre. Out in orbit one unit is 100 km and a second is 4000 seconds,
+   which makes the planet about as heavy as a small Earth. Every number on the readout comes from the same
+   equations that move the ship. */
+const ship = things[0], GRAV = 39, MU = 2.35e6, R1 = 372, R2 = 124, HOPE = 46;
+let fly = null, burnt = 0; const camo = { x: 0, y: 0 }, dust = [];
+const ease = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
+const hud = rows => $('hud').replaceChildren(...rows.flatMap(([k, v]) => [Object.assign(document.createElement('dt'), { textContent: k }), Object.assign(document.createElement('dd'), { textContent: v })]));
+/* The rocket equation: what is burnt so far, in metres per second, says how much of the tank is left. */
+const fuel = () => Math.max(0, Math.round((Math.exp(-burnt / 3400) - 0.5) * 200)) + ' %';
+const tell = (id, name) => { fly.name = name; showPlace(); open(id); };
+const blow = s => { if (s.thr > 0.2 && s.z < 46 && dust.length < 90) for (let i = 0; i < 2; i++) { const d = Math.random() < 0.5 ? -1 : 1, x = s.x + d * (4 + Math.random() * 8); dust.push({ x, y: s.y - 3 + Math.random() * 4, vx: d * (25 + Math.random() * 70) * s.thr, vy: (Math.random() - 0.5) * 16, t: 0.35 + Math.random() * 0.5, c: (grid[(s.y - 8) >> 4] || [])[x >> 4] === 1 ? (i ? '#fbdca6' : '#cf935b') : '#e6fbf3' }); } };
+const follow = (s, dt, rate) => { const k = 1 - Math.exp(-dt * rate); camo.x += (s.x - p.x * T - 8 - camo.x) * k; camo.y += (s.y - 42 - s.z - p.y * T - 8 - camo.y) * k; };
+
+/* The hop to the pad: one burn up and over, a free fall with the engines off, and the same burn in a mirror to land. */
+const hop = () => {
+  shut(); if (calm) return landed(); p.dir = 'left';
+  const x0 = ship.px + 26, tb = 1.4, az = 30, tc = 2 * az * tb / GRAV;
+  ship.gone = 1; lift(ship); fly = { m: 'hop', name: 'The ship is coming', t: 0, n: 0, s: { x: x0, y: ship.base, z: 0, a: 0, thr: 0, legs: 1, x0, tb, tc, az, ax: (608 - x0) / (tb * (tb + tc)) } };
+  $('hud').hidden = false; tell('hop', fly.name);
+};
+const hopTick = dt => {
+  const f = fly, s = f.s, { tb, tc, az, ax } = s, u = (f.t += dt) - 1.5, lean = Math.atan2(ax, az + GRAV); let vx = 0, vz = 0; s.thr = 0; s.puff = 0;
+  if (u < 0) s.thr = ease((f.t - 0.9) / 0.5) * 0.45;
+  else if (u < tb) { s.x = s.x0 + ax * u * u / 2; s.z = az * u * u / 2; vx = ax * u; vz = az * u; s.thr = 1; s.a = lean * ease(u / 0.4); }
+  else if (u < tb + tc) { const c = u - tb; s.x = s.x0 + ax * tb * (tb / 2 + c); s.z = az * tb * (tb / 2 + c) - GRAV * c * c / 2; vx = ax * tb; vz = az * tb - GRAV * c; s.a = lean * (1 - 2 * ease(c / tc)); s.puff = c < 0.3 ? -1 : c > tc - 0.3 ? 1 : 0; }
+  else if (u < tb * 2 + tc) { const c = u - tb - tc; s.x = s.x0 + ax * (tb * (tb / 2 + tc) + tb * c - c * c / 2); s.z = az * (tb * tb / 2 - tb * c + c * c / 2); vx = ax * (tb - c); vz = -az * (tb - c); s.thr = 1; s.a = -lean * ease((tb - c) / 0.45); }
+  else { s.x = s.x0 + ax * tb * (tb + tc); s.z = 0; s.a = 0; if (u > tb * 2 + tc + 1.1) return landed(); }
+  if (s.thr === 1) burnt += Math.hypot(ax, az + GRAV) * dt / 4;
+  s.legs = u < 0.5 || u > tb + tc + 0.3; blow(s);
+  if (u > tb * 2 + tc + 0.25) { const k = Math.exp(-dt * 4); camo.x *= k; camo.y *= k; } else follow(s, dt, 3.5);
+  if ((f.n += dt) > 0.1) { f.n = 0; hud([['Speed', Math.round(Math.hypot(vx, vz) / 4) + ' m/s'], ['Height', Math.round(s.z / 4) + ' m'], ['Fuel', fuel()]]); }
+};
+const landed = () => { fly = null; ship.gone = 0; sit(ship, 37, 38, 13); ship.at = 1; $('hud').hidden = true; showPlace(); open('board'); };
+
+/* Getting in, and straight up until the islands are out of sight. */
+const board = () => { shut(); p.board = 1; walk(0, 0, ship); };
+const launch = () => {
+  p.board = 0; p.path = []; if (calm) return arrive(1);
+  p.in = 1; ship.gone = 1; fly = { m: 'up', name: 'Liftoff', t: 0, n: 0, fade: 0, s: { x: ship.px + 26, y: ship.base, z: 0, a: 0, thr: 0, legs: 1 } };
+  $('hud').hidden = false; tell('up', fly.name);
+};
+const upTick = dt => {
+  const f = fly, s = f.s, u = (f.t += dt) - 1.6, v = u > 0 ? 18 * u + 13 * u * u : 0;
+  s.thr = ease((f.t - 0.7) / 0.9); if (u > 0) { s.z = 9 * u * u + 13 / 3 * u ** 3; s.legs = u < 0.7; }
+  burnt += s.thr * (GRAV + (u > 0 ? 18 + 26 * u : 0)) * dt / 4; blow(s); follow(s, dt, 2.2);
+  if ((f.n += dt) > 0.1) { f.n = 0; hud([['Speed', Math.round(v / 4) + ' m/s'], ['Height', Math.round(s.z / 4) + ' m'], ['Fuel', fuel()]]); }
+  if (u > 3.3) f.fade = (u - 3.3) / 0.7; if (f.fade >= 1) toOrbit();
+};
+
+/* Out in orbit. The ship rides beside the islands, high above the planet, and gets down with two burns:
+   one to drop the low point of its path to where it wants to be, one at that low point to stay there. */
+const orbitOf = o => { const r = Math.hypot(o.x, o.y), h = o.x * o.vy - o.y * o.vx, ex = o.vy * h / MU - o.x / r, ey = -o.vx * h / MU - o.y / r, e = Math.hypot(ex, ey), pp = h * h / MU; return { r, h, e, pp, w: Math.atan2(ey, ex), lo: pp / (1 + e), hi: e < 1 ? pp / (1 - e) : Infinity, a: pp / (1 - e * e) }; };
+const toLow = (o, el) => { const nu = Math.sign(el.h) * (Math.atan2(o.y, o.x) - el.w), E = 2 * Math.atan(Math.sqrt((1 - el.e) / (1 + el.e)) * Math.tan(nu / 2)), M = E - el.e * Math.sin(E); return ((-M % 6.2832) + 6.2832) % 6.2832 / Math.sqrt(MU / el.a ** 3); };
+const push = (o, h) => { const k = -MU / Math.hypot(o.x, o.y) ** 3, b = o.burn ? -o.A / Math.hypot(o.vx, o.vy) : 0; o.vx += (o.x * k + o.vx * b) * h; o.vy += (o.y * k + o.vy * b) * h; };
+const toOrbit = () => { const v = Math.sqrt(MU / R1), a = Math.PI + v / R1 * 3.4, c = Math.cos(a), d = Math.sin(a); fly = { m: 'orbit', name: 'Leaving the islands', fade: 1, n: 0, o: { x: R1 * c, y: R1 * d, vx: v * d, vy: -v * c, th: Math.atan2(-c, d), ph: 0, t: 0, acc: 0, s: 0, isl: a, burn: 0, A: 0 } }; tell('burn1', fly.name); };
+const orbitStep = h => {
+  const o = fly.o; push(o, h / 2); o.x += o.vx * h; o.y += o.vy * h; push(o, h / 2); o.t += h; o.isl -= Math.sqrt(MU / R1 ** 3) * h; if (o.burn) burnt += o.A * h * 25;
+  const el = orbitOf(o);
+  if (o.ph === 0 && o.t > 3) { o.ph = 1; o.burn = 1; o.A = 30; }
+  else if (o.ph === 1 && el.lo <= R2) { o.ph = 2; o.burn = 0; o.t = 0; tell('coast', 'Falling towards Hope'); }
+  else if (o.ph === 2 && o.t > 2) { const tb = (Math.sqrt(MU * (2 / el.lo - 1 / el.a)) - Math.sqrt(MU / el.lo)) / 64, left = toLow(o, el); if (left < tb / 2 + 1.6 && !o.turn) { o.turn = 1; tell('burn2', 'Slowing down'); } if (left <= tb / 2) { o.ph = 3; o.burn = 1; o.A = 64; } }
+  else if (o.ph === 3 && el.a <= R2) { o.ph = 4; o.burn = 0; o.t = 0; }
+  else if (o.ph === 4 && o.t > 2.4 && !fly.end) arrive();
+};
+const orbitTick = dt => {
+  const f = fly, o = f.o; o.acc += dt; while (o.acc >= 1 / 240) { o.acc -= 1 / 240; orbitStep(1 / 240); }
+  const el = orbitOf(o), fit = Math.min(VW * 0.44, VH * 1.08), want = Math.min(1, fit / (R2 * 1.1), fit / (Math.max(el.r, o.ph < 2 ? R1 : 0) * 1.06)); o.s = o.s ? o.s + (want - o.s) * (1 - Math.exp(-dt * 2.5)) : want;
+  const back = o.ph < 2 || o.ph === 3 || o.turn && o.ph === 2, to = Math.atan2(back ? -o.vy : o.vy, back ? -o.vx : o.vx); o.th += Math.atan2(Math.sin(to - o.th), Math.cos(to - o.th)) * (1 - Math.exp(-dt * 6));
+  if (f.fade > 0) f.fade -= dt / 0.7;
+  if ((f.n += dt) > 0.1 || !f.read) { f.n = 0; f.read = 1; const km = r => (Math.round(r - HOPE) * 100).toLocaleString('en-US') + ' km'; hud([['Speed', (Math.hypot(o.vx, o.vy) * 0.025).toFixed(2) + ' km/s'], ['Height', km(el.r)], ['High point', km(el.hi)], ['Low point', km(el.lo)], ['Fuel', fuel()]]); }
+};
+/* quick: skipped, or asked for less motion. Then the ship is put straight into the orbit it would have reached,
+   and the tank is charged what the two burns cost by the book. */
+const arrive = quick => {
+  if (quick) { const v = Math.sqrt(MU / R2), cost = (Math.sqrt(MU / R1) * (1 - Math.sqrt(2 * R2 / (R1 + R2))) + v * (Math.sqrt(2 * R1 / (R1 + R2)) - 1)) * 25; if (burnt < cost) burnt += cost; p.in = 1; ship.gone = 1; fly = { m: 'orbit', fade: 0, n: 0, o: { x: 0, y: R2, vx: v, vy: 0, th: 0, ph: 4, t: 9, acc: 0, s: 0, isl: 2.4, burn: 0, A: 0 } }; orbitTick(0); }
+  fly.end = 1; seen.add('hope'); $('hud').hidden = false; tell('orbit', 'Orbit around Hope');
+};
+const home = () => { fly = null; shut(); burnt = 0; p.in = 0; ship.gone = 0; sit(ship, 37, 38, 13); ship.at = 1; Object.assign(p, { x: 38, y: 14, fx: 38, fy: 14, t: 1, dir: 'down', path: [], isle: way.n }); camo.x = camo.y = 0; $('hud').hidden = true; showPlace(); };
+const skip = () => { if (!fly || fly.end) return; fly.m === 'hop' ? landed() : arrive(1); };
+const flyTick = dt => { fly.m === 'hop' ? hopTick(dt) : fly.m === 'up' ? upTick(dt) : orbitTick(dt); };
+
 /* ---- drawing ---- */
 const cv = $('game'), g = cv.getContext('2d'); let S = 3, VW = 1, VH = 1, cam = { x: 0, y: 0 }, last = 0, on = true;
-const size = () => { const b = $('world').getBoundingClientRect(); S = b.width < 620 ? 2 : b.width < 1500 ? 3 : 4; VW = Math.ceil(b.width / S); VH = Math.ceil(b.height / S); cv.width = VW; cv.height = VH; cv.style.width = VW * S + 'px'; cv.style.height = VH * S + 'px'; draw(performance.now()); };
+const size = () => { const b = $('world').getBoundingClientRect(); S = b.width < 620 ? 2 : b.width < 1500 ? 3 : 4; VW = Math.ceil(b.width / S); VH = Math.ceil(b.height / S); cv.width = VW; cv.height = VH; cv.style.width = VW * S + 'px'; cv.style.height = VH * S + 'px'; g.imageSmoothingEnabled = false; draw(performance.now()); };
 /* The ringed planet hangs in the sky, and settles at the end of the bridge as you walk towards it. */
-const sky = (px, py) => { let k = Math.abs(py / T - 15) < 1.5 ? Math.max(0, Math.min(1, (px / T - 32) / 6)) : 0; k = k * k * (3 - 2 * k); const x = VW * 0.86 - (cam.x - 424 + VW / 2) * 0.16, y = VH * 0.3 - (cam.y - 248 + VH * 0.47) * 0.16; return [Math.round(x + (VW / 2 + Math.min(VW * 0.3, 118) - x) * k), Math.round(y + (VH * 0.47 + 4 - y) * k)]; };
+const sky = (px, py) => { let k = Math.max(0, Math.min(1, (px / T - 32) / 6)) * Math.max(0, Math.min(1, 2.5 - Math.abs(py / T - 15))); k = k * k * (3 - 2 * k); const x = VW * 0.86 - (cam.x - 424 + VW / 2) * 0.16, y = VH * 0.3 - (cam.y - 248 + VH * 0.47) * 0.16; return [Math.round(x + (VW / 2 + Math.min(VW * 0.3, 118) - x) * k), Math.round(y + (VH * 0.47 + 4 - y) * k)]; };
 const wrap = (v, m) => ((v % m) + m) % m;
-const draw = now => {
-  const px = (p.fx + (p.x - p.fx) * p.t) * T, py = (p.fy + (p.y - p.fy) * p.t) * T;
-  cam.x = Math.round(px + 8 - VW / 2); cam.y = Math.round(py + 8 - VH * 0.47);
+const space = now => {
   R(g, 0, 0, VW, VH, '#0f2a3a');
   const hx = -wrap(Math.round(cam.x * 0.1), 450), hy = -wrap(Math.round(cam.y * 0.1), 300); for (let x = hx; x < VW; x += 450) for (let y = hy; y < VH; y += 300) g.drawImage(haze, x, y);
   for (const s of stars) { const k = 0.12 + s.z * 0.25, x = wrap(s.x - cam.x * k, 900), y = wrap(s.y - cam.y * k, 600); if (x > VW || y > VH) continue; const b = calm || Math.sin(now / 900 + s.t) > -0.6; R(g, x, y, 1, 1, s.z > 0.72 && b ? '#fbf6ea' : '#6f9ba3'); if (s.z > 0.95 && b) { R(g, x - 1, y, 3, 1, '#d8f3ea'); R(g, x, y - 1, 1, 3, '#d8f3ea'); } }
+};
+/* The flame. In thin air it is a narrow spike with bright knots in it; higher up, with nothing to hold it in, it spreads. */
+const plume = (q, x, y, len, wide, now) => { const f = now / 45 | 0; for (let i = 0; i < len; i++) { const k = i / len, w = Math.max(0, Math.round((5.5 - 4.5 * k + wide * 7 * k) * (0.82 + rnd(i, f) * 0.36))), c = Math.round(w * (0.55 - k * 0.6)); R(q, x - w, y + i, w * 2 + 1, 1, k > 0.72 ? C.R : k > 0.38 ? '#ff9f45' : C.Y); if (c > 0) R(q, x - c, y + i, c * 2 + 1, 1, '#fff6cf'); if (wide < 0.5 && i % 7 === 4 && k < 0.7) R(q, x - 1, y + i, 3, 2, '#ffffff'); } };
+const veil = k => { if (k > 0) for (let y = 0; y < VH; y += 4) for (let x = 0; x < VW; x += 4) if (rnd(x >> 2, y >> 2) < k * 1.05) R(g, x, y, 4, 4, '#0f2a3a'); };
+const flyDraw = now => {
+  const s = fly.s, X = Math.round(s.x) - cam.x, B = Math.round(s.y) - cam.y, Y = Math.round(s.y - s.z) - cam.y, w = Math.round(34 * Math.max(0.35, 1 - s.z / 150));
+  if ((grid[(s.y - 8) >> 4] || [])[s.x >> 4]) for (let i = 0; i < 5; i++) R(g, X - 20 + i * 2 + (34 - w) / 2, B - 4 + i, w - i * 2 + 6, 1, 'rgba(66,28,52,.34)');
+  rg.clearRect(0, 0, 52, 132); rg.drawImage(s.legs ? shipOut : shipIn, 0, 0); if (s.thr > 0) plume(rg, 26, 76, s.thr * (20 + Math.min(26, s.z / 8)), Math.min(1, s.z / 260), now); if (s.puff) R(rg, s.puff < 0 ? 13 : 35, 26, 4, 2, '#fbf6ea');
+  if (s.a) { g.save(); g.translate(X, Y - 37); g.rotate(s.a); g.drawImage(rig, -26, -46); g.restore(); } else g.drawImage(rig, X - 26, Y - 83);
+};
+/* The long view. The path lies in the plane of the rings, so half of every orbit runs behind the planet. */
+const orbitDraw = now => {
+  const o = fly.o, s = o.s, cx = VW >> 1, cy = Math.round(VH * 0.4), el = orbitOf(o), at = (X, Y) => [Math.round(cx + X * s), Math.round(cy + (Y * 0.204 - X * 0.24) * s)];
+  const ring = (rad, n, c, front) => { for (let i = 0; i < n; i++) { const a = i / n * 6.2832, r = rad(a), Y = Math.sin(a) * r; if (Y >= 0 !== front) continue; const [x, y] = at(Math.cos(a) * r, Y); R(g, x, y, 1, 1, c); } };
+  const half = front => {
+    ring(() => R1, 110, '#2f6b7a', front); ring(() => R2, 70, '#4f9a9c', front); if (el.e < 0.98) ring(a => el.pp / (1 + el.e * Math.cos(a - el.w)), 240, '#fbf6ea', front);
+    if (Math.sin(o.isl) >= 0 === front) { const [x, y] = at(Math.cos(o.isl) * R1, Math.sin(o.isl) * R1); R(g, x - 3, y - 1, 6, 2, '#e7b579'); R(g, x - 2, y - 2, 3, 1, '#fbdca6'); R(g, x + 4, y, 2, 1, '#e7b579'); R(g, x - 6, y + 1, 2, 1, '#cf935b'); R(g, x - 3, y + 1, 5, 1, '#a3614d'); }
+    if (o.y >= 0 === front) { const [x, y] = at(o.x, o.y), c = Math.cos(o.th), d = Math.sin(o.th), L = o.burn ? 5 + rnd(now / 50 | 0, 3) * 6 | 0 : 0; rg2.clearRect(0, 0, 26, 7); rg2.drawImage(mini, 13, 0); for (let i = 0; i < L; i++) R(rg2, 12 - i, i < 3 ? 2 : 3, 1, i < 3 ? 3 : 1, i < 2 ? '#fff6cf' : i < 5 ? C.Y : '#ff9f45'); g.save(); g.translate(x, y); g.rotate(Math.atan2(d * 0.204 - c * 0.24, c)); g.drawImage(rig2, -19, -3); g.restore(); }
+  };
+  cam.x = 300; cam.y = 200; space(now); half(false); g.drawImage(planet, Math.round(cx - 105 * s), Math.round(cy - 65 * s), Math.round(210 * s), Math.round(130 * s)); half(true); veil(fly.fade);
+};
+const draw = now => {
+  if (fly && fly.m === 'orbit') return orbitDraw(now);
+  const px = (p.fx + (p.x - p.fx) * p.t) * T, py = (p.fy + (p.y - p.fy) * p.t) * T;
+  cam.x = Math.round(px + 8 - VW / 2 + camo.x); cam.y = Math.round(py + 8 - VH * 0.47 + camo.y); space(now);
   const [sx, sy] = sky(px, py); g.drawImage(planet, sx - 105, sy - 65);
   if (!calm) { const q = now % 9000; if (q < 700) { const a = q / 700, k = Math.floor(now / 9000), X = rnd(k, 5) * VW * 0.7 + a * 90, Y = rnd(k, 6) * VH * 0.4 + a * 34; for (let i = 0; i < 9; i++) R(g, X - i * 3, Y - i * 1.1, 2, 1, i < 3 ? '#fbf6ea' : '#6f9ba3'); } }
   g.drawImage(ground, -cam.x, -cam.y);
   for (const f of prints) { const age = now - f.t; if (age > 14000 && !calm) continue; const c = age > 9000 ? '#d59c63' : '#b8784a', X = f.x - cam.x, Y = f.y - cam.y; if (f.v) { R(g, X - 3, Y - 2, 2, 3, c); R(g, X + 1, Y + 2, 2, 3, c); } else { R(g, X - 4, Y, 3, 2, c); R(g, X + 2, Y + 2, 3, 2, c); } }
   const me = { base: py + T, draw() {
-    const fr = p.t < 1 ? (p.t < 0.55 ? 1 + (p.steps & 1) : 0) : 0, X = Math.round(px) - cam.x, Y = Math.round(py) - cam.y - 3;
+    if (p.in) return; const fr = p.t < 1 ? (p.t < 0.55 ? 1 + (p.steps & 1) : 0) : 0, X = Math.round(px) - cam.x, Y = Math.round(py) - cam.y - 3;
     R(g, X + 3, Y + 15, 12, 2, 'rgba(66,28,52,.34)'); const tail = () => { const s = p.dir === 'right' ? -1 : 1, ox = p.dir === 'right' ? X + 4 : X + 11; for (let i = 0; i < 7; i++) { const w = calm ? 0 : Math.round(Math.sin(now / 170 + i * 0.9) * (0.4 + i * 0.22)); R(g, ox + s * i, Y + 7 + w, 1, 3, i > 4 ? C.r : C.R); } };
     if (p.dir !== 'up') tail(); g.drawImage(hero[p.dir][fr], X, Y + (fr ? -1 : 0)); if (p.dir === 'up') tail();
   } };
-  [...things.map(t => ({ base: t.base, draw() { const a = t.a[0] ? t.a[calm ? 0 : (now / 240 | 0) & 1] : t.a; g.drawImage(a, Math.round(t.px) - cam.x, t.py - cam.y); if (t.id === 'signals' && (calm || (now / 700 | 0) & 1)) { const X = Math.round(t.px) + 48 - cam.x, Y = t.py + 7 - cam.y; R(g, X - 4, Y, 9, 1, '#ffb9a0'); R(g, X, Y - 4, 1, 9, '#ffb9a0'); } if (t.id === 'hope' && (calm || (now / 900 | 0) & 1)) { const X = Math.round(t.px) + 12 - cam.x, Y = t.py + 8 - cam.y; for (const [a, b] of [[-11, 0], [11, 0], [0, -10], [-7, -7], [7, -7], [-7, 7], [7, 7]]) R(g, X + a, Y + b, 1, 1, '#fff6cf'); } } })), me].sort((a, b) => a.base - b.base).forEach(e => e.draw());
+  [...things.filter(t => !t.gone).map(t => ({ base: t.base, draw() { const a = t.a[0] ? t.a[calm ? 0 : (now / 240 | 0) & 1] : t.a; g.drawImage(a, Math.round(t.px) - cam.x, t.py - cam.y); if (t.id === 'signals' && (calm || (now / 700 | 0) & 1)) { const X = Math.round(t.px) + 48 - cam.x, Y = t.py + 7 - cam.y; R(g, X - 4, Y, 9, 1, '#ffb9a0'); R(g, X, Y - 4, 1, 9, '#ffb9a0'); } if (t.id === 'hope' && (calm || (now / 900 | 0) & 1)) { const X = Math.round(t.px) + 12 - cam.x, Y = t.py + 8 - cam.y; for (const [a, b] of [[-11, 0], [11, 0], [0, -10], [-7, -7], [7, -7], [-7, 7], [7, 7]]) R(g, X + a, Y + b, 1, 1, '#fff6cf'); } } })), me].sort((a, b) => a.base - b.base).forEach(e => e.draw());
+  for (const d of dust) R(g, d.x - cam.x, d.y - cam.y, 2, 1, d.c);
+  if (fly) { flyDraw(now); veil(fly.fade); }
 };
 const tick = now => {
   if (!on) return; const dt = Math.min(50, now - last); last = now;
   if (p.t < 1) p.t = Math.min(1, p.t + dt / 165);
-  if (p.t >= 1 && !talk) { const h = [...held].pop(); if (h) { p.path = []; step(h); } else if (p.path.length) step(p.path.shift(), p.goal || {}); }
+  if (fly) flyTick(calm ? 0 : dt / 1000);
+  else { const k = Math.exp(-dt / 250); camo.x *= k; camo.y *= k; if (p.t >= 1 && !talk) { const h = [...held].pop(); if (h) { p.path = []; p.board = 0; step(h); } else if (p.path.length) step(p.path.shift(), p.goal || {}); } }
+  for (let i = dust.length; i--;) { const d = dust[i]; d.x += d.vx * dt / 1000; d.y += d.vy * dt / 1000; d.vx *= 0.94; if ((d.t -= dt / 1000) < 0) dust.splice(i, 1); }
+  tune.thr(fly ? fly.s ? fly.s.thr : fly.o.burn : 0);
   draw(now); requestAnimationFrame(tick);
 };
 const keys = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', a: 'left', d: 'right', w: 'up', s: 'down' };
@@ -525,24 +679,76 @@ const mine = e => scrollY < innerHeight * 0.35 && !e.ctrlKey && !e.metaKey && !e
 addEventListener('keydown', e => {
   if (!mine(e)) return; const d = keys[e.key], inTalk = $('talk').contains(document.activeElement), body = document.activeElement === document.body || document.activeElement === cv;
   if (talk) {
-    if (e.key === 'Escape') { close(); return; }
+    if (e.key === 'Escape') { fly && !fly.end ? skip() : close(); return; }
     if (d && (body || inTalk)) { e.preventDefault(); if (e.repeat) return; const b = [...$('act').children], i = b.indexOf(document.activeElement); b[(i + (d === 'left' || d === 'up' ? -1 : 1) + b.length) % b.length].focus({ preventScroll: true }); return; }
     if ((e.key === 'Enter' || e.key === ' ') && body) { e.preventDefault(); if (!e.repeat) next(); } return;
   }
-  if (!body) return;
+  if (!body || fly) return;
   if (d) { e.preventDefault(); if (!e.repeat) { held.delete(d); held.add(d); } }
   else if (e.key === 'Enter' || e.key === ' ') { const s = solid[(p.x + dirs[p.dir][0]) + ',' + (p.y + dirs[p.dir][1])]; if (s) { e.preventDefault(); open(s.id); } }
 });
 addEventListener('keyup', e => held.delete(keys[e.key])); addEventListener('blur', () => held.clear());
 cv.addEventListener('click', e => {
-  if (talk) { if (!talk.full) return next(); close(); if (talk) return; }
+  if (fly) { if (talk && !talk.full) talk.done(); return; }
+  p.board = 0; if (talk) { if (!talk.full) return next(); close(); if (talk) return; }
   const b = cv.getBoundingClientRect(), x = (e.clientX - b.left) / S + cam.x, y = (e.clientY - b.top) / S + cam.y;
-  const t = things.filter(t => x >= t.px && x <= t.px + t.w && y >= t.py && y <= t.base).sort((a, b) => b.base - a.base)[0];
+  const t = things.filter(t => x >= t.px + (t.slim || 0) && x <= t.px + t.w - (t.slim || 0) && y >= t.py && y <= t.base).sort((a, b) => b.base - a.base)[0];
   if (t) return walk(0, 0, t);
+  if ((grid[y >> 4] || [])[x >> 4] === 3 && free(x >> 4, y >> 4)) return walk(x >> 4, y >> 4);   /* a tap on the pad means the pad, not the planet behind it */
   if (onWay(p.x, p.y)) { const [sx, sy] = sky(p.x * T, p.y * T); if (Math.hypot(x - cam.x - sx, y - cam.y - sy) < 48) return walk(0, 0, things.find(t => t.id === 'hope')); }
   let best = null; for (let ty = 0; ty < H; ty++) for (let tx = 0; tx < W; tx++) if (free(tx, ty)) { const q = Math.hypot(tx * T + 8 - x, ty * T + 8 - y); if (!best || q < best[0]) best = [q, tx, ty]; }
   if (best[1] !== p.x || best[2] !== p.y) walk(best[1], best[2]);
 });
+
+/* ---- music: made here in the browser, and only after you ask for it ---- */
+const tune = (() => {
+  let ac, bus, keys, padF, duck, echo, out, rum, wow, white, id = 0, n = 0, at = 0, lv = 0, want = false, vis = true;
+  const hz = m => 440 * 2 ** ((m - 69) / 12), s16 = 60 / 74 / 4, rand = Math.random;
+  /* eight bars: the bass note, then the chord above it. high: what the far-off blips may play */
+  const bars = [[41, 53, 57, 60, 64, 67], [40, 52, 55, 59, 62], [38, 50, 53, 57, 60, 64], [36, 48, 52, 55, 59, 62], [41, 53, 57, 60, 64, 67], [40, 52, 55, 59, 62], [45, 52, 55, 59, 60, 64], [43, 53, 57, 60, 62]], high = [72, 74, 76, 79, 81, 84, 86, 88];
+  const gain = (v, to) => { const g = ac.createGain(); g.gain.value = v; if (to) g.connect(to); return g; };
+  const filt = (type, f, q, to) => { const b = ac.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; if (to) b.connect(to); return b; };
+  const fade = (t, a, peak, d, to) => { const g = gain(0, to); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); return g; };
+  const osc = (type, f, t, d, to, cents) => { const o = ac.createOscillator(); o.type = type; o.frequency.value = f; o.detune.value = cents || 0; wow.connect(o.detune); o.connect(to); o.start(t); o.stop(t + d); return o; };
+  const hiss = (t, d, type, f, q, vol) => { const s = ac.createBufferSource(); s.buffer = white; s.connect(filt(type, f, q, fade(t, 0.002, vol, d, bus))); s.start(t, rand() * 1.5, d + 0.1); };
+  const key = (m, t, vol) => { const f = hz(m), c = osc('sine', f, t, 2.4, fade(t, 0.008, vol, 2.1, keys)), md = gain(0, c.frequency); md.gain.setValueAtTime(f * 1.5, t); md.gain.exponentialRampToValueAtTime(f * 0.06, t + 0.45); osc('sine', f * 2, t, 2.4, md); };
+  const pad = (m, t, d) => { const g = gain(0, padF); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.075, t + 1); g.gain.setValueAtTime(0.075, t + d - 0.5); g.gain.linearRampToValueAtTime(0, t + d + 0.6); osc('sawtooth', hz(m), t, d + 0.7, g, -9); osc('sawtooth', hz(m), t, d + 0.7, g, 8); };
+  const bass = (m, t, d) => { const g = gain(0, bus); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.15, t + 0.02); g.gain.setTargetAtTime(0, t + d, 0.07); osc('sine', hz(m), t, d + 0.5, g); osc('triangle', hz(m), t, d + 0.5, gain(0.5, g)); };
+  const kick = (t, vol) => { const o = ac.createOscillator(); o.frequency.setValueAtTime(125, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.13); o.connect(fade(t, 0.003, vol, 0.3, bus)); o.start(t); o.stop(t + 0.4); duck.gain.setTargetAtTime(0.5, t, 0.008); duck.gain.setTargetAtTime(1, t + 0.08, 0.15); };
+  const blip = (m, t, vol) => { osc('triangle', hz(m), t, 0.7, fade(t, 0.004, vol, 0.55, echo)); osc('sine', hz(m) * 2, t, 0.3, fade(t, 0.004, vol * 0.3, 0.18, echo), 6); };
+  /* one sixteenth note. The first two bars have no drums. */
+  const play = (i, t) => {
+    const b = bars[(i >> 4) % 8], s = i & 15, drums = i > 31;
+    if (s === 0) { b.slice(1).forEach((m, k) => key(m, t + k * 0.017, 0.19)); [b[1], b[3], b[b.length - 1]].forEach(m => pad(m, t, s16 * 16)); bass(b[0], t, s16 * 5); }
+    if (s === 6 && rand() < 0.6 || s === 10) b.slice(2).forEach((m, k) => key(m, t + k * 0.022, 0.1));
+    if (s === 10) bass(b[0], t, s16 * 3); if (s === 14 && rand() < 0.5) bass(b[0] + 7, t, s16 * 1.4);
+    if (s % 2 === 0 && rand() < (drums ? 0.17 : 0.1)) blip(high[rand() * high.length | 0], t, 0.09);
+    if (!drums) return;
+    if (s === 0 || s === 10 || (s === 7 && rand() < 0.3)) kick(t, s ? 0.4 : 0.5);
+    if (s === 4 || s === 12) { hiss(t, 0.13, 'bandpass', 1900, 0.9, 0.42); hiss(t, 0.05, 'highpass', 5200, 0.5, 0.16); }
+    if (s % 2 === 0 || rand() < 0.28) hiss(t, 0.03, 'highpass', 6500, 0.6, s % 2 ? 0.07 : s % 4 === 2 ? 0.2 : 0.13);
+  };
+  /* notes are booked a little ahead, the off-beats late, so it drags the way a tired drummer does */
+  const run = () => { while (at < ac.currentTime + 0.14) { play(n, at + (n & 1 ? s16 * 0.24 : 0) + rand() * 0.006); at += s16; n++; } };
+  const build = () => {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    const len = ac.sampleRate * 3, buf = f => { const b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < len; i++) d[i] = f(); return b; }, loop = (b, to) => { const s = ac.createBufferSource(); s.buffer = b; s.loop = true; s.connect(to); s.start(); }, lfo = (f, depth, to) => { const o = ac.createOscillator(); o.frequency.value = f; o.connect(gain(depth, to)); o.start(); };
+    white = buf(() => rand() * 2 - 1); out = gain(0, ac.destination);
+    const comp = ac.createDynamicsCompressor(); comp.connect(out); bus = filt('lowpass', 4800, 0.4, comp);   /* everything is a little dull, like an old tape */
+    wow = gain(1); lfo(0.43, 7, wow); lfo(5.7, 1.5, wow);                                                    /* and the tape runs a little unevenly */
+    keys = gain(0.9, bus); lfo(4.6, 0.1, keys.gain);
+    duck = gain(1, bus); padF = filt('lowpass', 850, 0.8, duck); lfo(0.06, 330, padF.frequency);
+    echo = gain(1, bus); const del = ac.createDelay(1.5), fb = gain(0.42, del); del.delayTime.value = s16 * 3; echo.connect(del); del.connect(filt('lowpass', 2400, 0.5, fb)); del.connect(gain(0.55, bus));
+    loop(buf(() => (rand() * 2 - 1) * 0.012 + (rand() < 0.0006 ? (rand() * 2 - 1) * 0.6 : 0)), filt('highpass', 900, 0.5, gain(1.2, bus)));   /* record crackle */
+    rum = gain(0, out); loop(white, filt('lowpass', 130, 0.7, rum));                                                                  /* the engines */
+  };
+  const go = () => { if (!ac) build(); ac.resume().catch(() => {}); out.gain.setTargetAtTime(0.6, ac.currentTime, 0.5); at = Math.max(at, ac.currentTime + 0.08); clearInterval(id); id = setInterval(run, 30); };
+  const halt = () => { clearInterval(id); if (ac) { out.gain.setTargetAtTime(0, ac.currentTime, 0.1); setTimeout(() => { if (!(want && vis)) ac.suspend(); }, 450); } };
+  return { ok: !!(window.AudioContext || window.webkitAudioContext), flip() { want = !want; want && vis ? go() : halt(); return want; }, show(v) { vis = v; if (want) v ? go() : halt(); }, thr(v) { if (rum && want && Math.abs(v - lv) > 0.04) rum.gain.setTargetAtTime((lv = v) * 0.9, ac.currentTime, 0.06); } };
+})();
+const snd = $('snd'); snd.hidden = !tune.ok;
+snd.onclick = e => { const v = tune.flip(); snd.textContent = v ? '\u266a Music on' : '\u266a Music off'; snd.classList.toggle('on', v); if (e.detail) snd.blur(); };
+document.addEventListener('visibilitychange', () => tune.show(on && !document.hidden));
 
 /* ---- the small pictures further down ---- */
 const scene = { obs: art.obs, green: art.green, gate: art.gate };
@@ -566,8 +772,8 @@ const dusk = () => {
   for (let x = 0; x < w; x++) { const a = h - 24 + Math.round(Math.sin(x / 41) * 6), b = h - 13 + Math.round(Math.sin(x / 63 + 2) * 5); R(q, x, a, 1, 40, '#a3614d'); R(q, x, a, 1, 1, '#d99a5e'); R(q, x, b, 1, 30, '#e7b579'); R(q, x, b, 1, 2, '#fbdca6'); }
   const X = Math.round(w * 0.36); q.drawImage(hero.right[0], X, h - 28 + Math.round(Math.sin((X + 8) / 63 + 2) * 5)); for (let i = 1; i < 12; i++) R(q, X - i * 7, h - 9 + Math.round(Math.sin((X - i * 7) / 63 + 2) * 5) + (i & 1), 3, 1, '#b8784a');
 };
-size(); dusk(); let rs = 0; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => { size(); dusk(); }, 120); });
-const seenWorld = new IntersectionObserver(e => { const v = e[0].isIntersecting; if (v && !on) { on = true; last = performance.now(); requestAnimationFrame(tick); } on = v; }); seenWorld.observe($('world'));
+size(); dusk(); let rs = 0; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => { size(); dusk(); showPlace(); }, 120); });
+const seenWorld = new IntersectionObserver(e => { const v = e[0].isIntersecting; if (v && !on) { on = true; last = performance.now(); requestAnimationFrame(tick); } on = v; tune.show(v && !document.hidden); }); seenWorld.observe($('world'));
 showPlace(); open('hello'); requestAnimationFrame(t => { last = t; tick(t); });
 }
 </script>
